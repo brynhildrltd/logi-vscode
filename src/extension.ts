@@ -28,8 +28,13 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
         output,
         statusBar,
         vscode.commands.registerCommand('logi-vscode.refresh', async () => {
-            await hardwareBus.scan();
-            batteryModel.refreshAll();
+            statusBar.setRefreshing(true);
+            try {
+                await hardwareBus.scan();
+                await batteryModel.refreshAll();
+            } finally {
+                statusBar.setRefreshing(false);
+            }
         }),
         vscode.commands.registerCommand('logi-vscode.showLog', () => output.show()),
         vscode.workspace.onDidChangeConfiguration((e) => {
@@ -48,8 +53,8 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
 
     await hardwareBus.start();
     setTimeout(() => {
-        statusBar.markStarted();
         statusBar.update(batteryModel.snapshot());
+        statusBar.markStarted();
     }, SCAN_INTERVAL_MS);
 }
 

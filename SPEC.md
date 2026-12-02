@@ -1099,15 +1099,19 @@ connects (the equivalent of the UI's live GET) and subscribes to their events. I
 
 These are product decisions, not protocol facts. The owner may change them.
 
-1. **One status bar item** (right side), one segment per device with battery data:
+1. **One status bar item** (right side), named "Logi Status", one segment per device with battery data:
+   - `<icon>` is the device type (§4.2.1): codicon `keyboard` for keyboards and numpads; Lucide `mouse` for mice,
+     trackballs and touchpads; Lucide `headset` for headsets and microphones; Lucide `headphones` for speakers;
+     codicon `device-desktop` otherwise. The Lucide glyphs (ISC licence) ship as a three-glyph font, `media/lucide.woff`,
+     contributed as `logi-mouse`, `logi-headset`, `logi-headphones`
    - with a percentage (0x1000, 0x1004): `<icon> <percentage>%`
    - with a level only: `<icon> <LEVEL>`, where LEVEL is one of CRITICAL, LOW, GOOD, FULL
    - with a voltage only (0x1001, 0x1F20, §5.6.3): `<icon> <volts>V`
-   - a charging marker when `charging` is true
+   - `$(zap)` after the value when `charging` is true
    - warning colouring when `critical_level` is true
-2. **Tooltip:** one line per device: name (from 0x0005), device type, connection (receiver or direct), battery value, charging.
-3. **No devices:** a muted "no Logitech devices" item. **Startup:** a spinner until the first enumeration finishes.
-4. **Click:** forces re-enumeration. **Commands:** `Logi: Refresh`, `Logi: Show Log` (an output channel
+2. **Tooltip:** one line per device: name (from 0x0005), device type, battery value, charging. No transport.
+3. **No devices:** `$(question) no logi`. **Startup:** `$(sync~spin) logi` until the first enumeration finishes.
+4. **Click:** forces re-enumeration and a re-read; a `$(sync~spin)` follows the values until it finishes. **Commands:** `Logi: Refresh`, `Logi: Show Log` (an output channel
    that logs requests and replies in the agent's log style, e.g. "-hid- … [W]: … len=…").
 5. **Freshness (mirrors the agent, §6A.7):** values update from battery events (§5) and connection changes
    (§6A); voltage-only devices (0x1001/0x1F20) are re-read every 60 s while connected.
@@ -1126,8 +1130,9 @@ These are product decisions, not protocol facts. The owner may change them.
   2. check `node-hid`'s `engines.node` against the Node version bundled with VS Code at that floor (from that release's Electron), and raise the floor if needed;
   3. set `engines.vscode` and `@types/vscode` to that floor, and record the result in this section.
 
-  **Result: `^1.59.0`.** `@types/vscode` 1.58 fails to type-check (`StatusBarItem.tooltip` accepts `MarkdownString`
-  only from 1.59); 1.59 passes. VS Code 1.59 ships Electron 13.1.7 with Node 14.16.0, which meets `node-hid`
+  **Result: `^1.61.0`.** `@types/vscode` 1.58 fails to type-check (`StatusBarItem.tooltip` accepts `MarkdownString`
+  only from 1.59), and `vsce` refuses platform-specific packages below 1.61 ("Platform specific extension is
+  supported by VS Code >=1.61"), so 1.61 is the floor. VS Code 1.59–1.61 ship Electron 13 with Node 14.16, which meets `node-hid`
   (`>=10.16`) and `pkg-prebuilds` (`>=14.15.0`); `node-hid` 3 uses N-API, which Electron 13 provides. The bundle is
   built with esbuild target `node14.16`.
 - `extensionKind: ["ui"]`, activation `onStartupFinished`.
@@ -1152,7 +1157,7 @@ The implementer must not resolve these by guessing. Each needs more disassembly 
 | O-12 | `byte3 == 2` meaning in `0x40`/`0x41` notifications | §6A.3 | **behaviour resolved** (§6.4); the meaning of value 2 is not named in the binary |
 | O-13 | macOS behaviour (only the Windows agent was analysed) | R5 | **resolved** (§6.5) |
 | O-14 | Field names of 0x1004 fn0/fn1 outputs and 0x1001 flag bits (the agent logs none) | §5 | **closed**: the binary has no further names (§5 intro); use neutral raw-field names and the protobuf names for the published shape |
-| O-15 | `engines.vscode` minimum version | §8 | **resolved**: `^1.59.0` (§8) |
+| O-15 | `engines.vscode` minimum version | §8 | **resolved**: `^1.61.0` (§8) |
 | O-16 | Fallback polling; showing disconnected devices greyed out | §7 | **resolved**: 60 s voltage poll; last value kept for disconnected devices (§6A.7, §7) |
 
 ---

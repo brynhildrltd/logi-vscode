@@ -129,16 +129,19 @@ export class BatteryModel implements DeviceManager.ArrivalRemoval {
     }
 
     /** Re-read every connected device. */
-    refreshAll(): void {
+    /** Re-reads every connected device; settles when all reads have finished. */
+    async refreshAll(): Promise<void> {
+        const pending: Promise<void>[] = [];
         for (const entry of this.entries.values()) {
             if (entry.info.connected) {
-                this.refresh(entry);
+                pending.push(this.refresh(entry));
             }
         }
+        await Promise.all(pending);
     }
 
-    private refresh(entry: Entry): void {
-        entry.refreshing ??= this.doRefresh(entry)
+    private refresh(entry: Entry): Promise<void> {
+        return entry.refreshing ??= this.doRefresh(entry)
             .catch((e) => Log.info('battery', `${entry.info.deviceId}: ${errorText(e)}`))
             .finally(() => {
                 entry.refreshing = undefined;

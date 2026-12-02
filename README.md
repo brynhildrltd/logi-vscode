@@ -41,3 +41,7 @@ MIT. See [LICENSE](LICENSE).
 
 Logitech, Logi, Unifying, Bolt and Lightspeed are trademarks of Logitech. This
 project is not affiliated with or endorsed by Logitech.
+
+## Third-party
+
+Mouse and headset icons are from [Lucide](https://lucide.dev) (ISC licence, see `media/LUCIDE-LICENSE`).

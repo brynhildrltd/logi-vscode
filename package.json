@@ -6,7 +6,7 @@
   "license": "MIT",
   "version": "0.2.0",
   "engines": {
-    "vscode": "^1.59.0"
+    "vscode": "^1.61.0"
   },
   "categories": [
     "Other"
@@ -37,6 +37,29 @@
           "description": "Log every HID report sent and received to the Logi output channel."
         }
       }
+    },
+    "icons": {
+      "logi-mouse": {
+        "description": "Mouse",
+        "default": {
+          "fontPath": "./media/lucide.woff",
+          "fontCharacter": "E28E"
+        }
+      },
+      "logi-headphones": {
+        "description": "Headphones",
+        "default": {
+          "fontPath": "./media/lucide.woff",
+          "fontCharacter": "E0F1"
+        }
+      },
+      "logi-headset": {
+        "description": "Headset",
+        "default": {
+          "fontPath": "./media/lucide.woff",
+          "fontCharacter": "E5BD"
+        }
+      }
     }
   },
   "scripts": {
@@ -51,7 +74,7 @@
   },
   "devDependencies": {
     "@types/node": "24.x",
-    "@types/vscode": "1.59.0",
+    "@types/vscode": "1.61.0",
     "@vscode/vsce": "^4.1.1",
     "esbuild": "^0.28.1",
     "eslint": "^10.5.0",
