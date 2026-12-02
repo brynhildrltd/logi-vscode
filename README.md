@@ -19,11 +19,21 @@ Options+ or G HUB, and it runs alongside them.
   - a device-type icon and a percentage (`85%`), a level (`GOOD`) or a voltage (`3.91V`), depending on what the device reports;
   - `$(zap)` while charging; a yellow background when a battery is low, red when it is critical.
 - Devices that are switched off, and devices without a battery (such as a webcam), are not shown.
+- Devices that report only a voltage (many Logitech G mice, keyboards and headsets) are shown as a percentage, using
+  the battery curve Logitech G HUB uses for that device, with the voltage in the tooltip.
 - Hover for one line per device. Values update by themselves from the devices.
 - Click the item, or run **Logi: Show Log**, to open the protocol log. Set `logi.verboseLog` to log every report.
 
 Devices connected directly over USB, and devices behind a Unifying, Bolt or
 Lightspeed receiver, are supported.
+
+## Battery curves and network use
+
+The curves come from G HUB. If G HUB is installed, its copy is used. Otherwise, the first time a voltage-only
+device is connected, the extension downloads the curves of all devices from G HUB's update server
+(`updates.ghub.logitechg.com`, a few MB) and caches them; it checks for a new G HUB release at most once a day.
+Nothing else is sent, and nothing is downloaded for devices that report a percentage. Set
+`logi.downloadBatteryCurves` to `false` to turn this off; voltage-only devices then show volts unless G HUB is installed.
 
 ## Platforms
 

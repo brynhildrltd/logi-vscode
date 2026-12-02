@@ -1,3 +1,4 @@
+import * as path from 'path';
 import * as vscode from 'vscode';
 import { Log } from './devio/events';
 import { HardwareBus } from './devio/hardware/HardwareBus';
@@ -5,6 +6,8 @@ import { CombinerBus } from './devio/hardware/CombinerBus';
 import { DeviceManager } from './devio/DeviceManager';
 import { BatteryModel } from './battery/BatteryModel';
 import { StatusBar } from './ui/StatusBar';
+import { CurveCatalog } from './battery/curves/CurveCatalog';
+import { closeConnections } from './battery/curves/Depot';
 
 const SCAN_INTERVAL_MS = 3000;
 
@@ -18,7 +21,12 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     const hardwareBus = new HardwareBus(SCAN_INTERVAL_MS);
     const combinerBus = new CombinerBus(hardwareBus);
     const deviceManager = new DeviceManager(combinerBus);
-    const batteryModel = new BatteryModel();
+    const curves = new CurveCatalog(path.join(context.globalStorageUri.fsPath, 'ghub'), {
+        download: () => vscode.workspace.getConfiguration('logi').get<boolean>('downloadBatteryCurves', true),
+        localDepots:
+            process.platform === 'win32' ? path.join(process.env.ProgramData ?? 'C:\\ProgramData', 'LGHUB', 'depots') : undefined,
+    });
+    const batteryModel = new BatteryModel(curves);
     deviceManager.arrivalRemovalPublisher.subscribe(batteryModel);
 
     const statusBar = new StatusBar('logi-vscode.showLog');
@@ -38,6 +46,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     teardown = () => {
         hardwareBus.dispose();
         deviceManager.dispose();
+        closeConnections();
         Log.sink = undefined;
     };
     context.subscriptions.push({ dispose: () => teardown?.() });

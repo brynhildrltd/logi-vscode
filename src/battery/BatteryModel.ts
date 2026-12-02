@@ -11,7 +11,10 @@ import { Feature1001BatteryVoltage, BatteryVoltageInfo } from '../devio/features
 import { Feature1004UnifiedBattery, UnifiedBatteryStatus } from '../devio/features/Feature1004UnifiedBattery';
 import { Feature1D4BWirelessStatus } from '../devio/features/Feature1D4BWirelessStatus';
 import { Feature1F20ADCMeasurement, ADCMeasurement } from '../devio/features/Feature1F20ADCMeasurement';
+import { Feature0003FirmwareInfo } from '../devio/features/Feature0003FirmwareInfo';
 import { DeviceType, devType } from './DevioHelper';
+import { CurveCatalog } from './curves/CurveCatalog';
+import { ChargeState, PowerModel } from './curves/PowerModel';
 
 /** Battery warning levels; the values are percentages. */
 export enum WarningLevel {
@@ -59,6 +62,11 @@ interface Entry {
     features: Feature[];
     pollTimer: Timer;
     refreshing?: Promise<void>;
+    /** The last 0x1001/0x1F20 sample, kept to recompute the percentage when a power model arrives. */
+    voltage?: { millivolts: number; state: ChargeState };
+    /** The G HUB power model that turns the voltage into a percentage, once found. */
+    powerModel?: PowerModel;
+    curveRequested?: boolean;
 }
 
 /** Voltage-based batteries are sampled on this period while connected. */
@@ -75,6 +83,9 @@ export class BatteryModel implements DeviceManager.ArrivalRemoval {
     readonly changePublisher = new Publisher<BatteryModel.Change>();
     private readonly entries = new Map<Device, Entry>();
     private readonly buses = new Map<string, UnifyingBus>();
+
+    /** `curves` turns voltages into percentages; without it voltage-only devices show volts. */
+    constructor(private readonly curves?: CurveCatalog) {}
 
     snapshot(): DeviceInfo[] {
         return [...this.entries.values()].map((e) => e.info);
@@ -211,6 +222,45 @@ export class BatteryModel implements DeviceManager.ArrivalRemoval {
         }
         entry.info.hasBattery = entry.features.length > 0;
         entry.discovered = true;
+        if (voltage || adc) {
+            this.requestPowerModel(entry);
+        }
+    }
+
+    /**
+     * Look up the device's power model by its product ids: this interface's, and the model's on
+     * every transport (0x0003), since a model file names only one of them. Until it is found,
+     * and if there is none, the device shows its voltage.
+     */
+    private requestPowerModel(entry: Entry): void {
+        const curves = this.curves;
+        if (!curves || entry.curveRequested) {
+            return;
+        }
+        entry.curveRequested = true;
+        const device = entry.device;
+        void (async () => {
+            const pids = [device.hardware.pid];
+            try {
+                const firmware = await device.getFeature(Feature0003FirmwareInfo);
+                pids.push(...((await firmware?.getModelPids()) ?? []));
+            } catch (e) {
+                Log.debug('curves', `${device.id}: model product ids unavailable: ${errorText(e)}`);
+            }
+            const model = await curves.find(pids);
+            const hexPids = [...new Set(pids)].map((p) => p.toString(16).padStart(4, '0')).join(', ');
+            Log.info('curves', `${device.id} (${hexPids}): ${model ? `power model 0x${model.pid.toString(16).padStart(4, '0')}` : 'no power model, showing volts'}`);
+            if (model) {
+                entry.powerModel = model;
+                if (entry.voltage) {
+                    entry.info.battery = this.voltageBattery(entry);
+                    this.changed();
+                }
+            }
+        })().catch((e) => {
+            entry.curveRequested = false;
+            Log.info('curves', `${device.id}: ${errorText(e)}`);
+        });
     }
 
     private publishChange(entry: Entry, update: () => void): void {
@@ -251,25 +301,38 @@ export class BatteryModel implements DeviceManager.ArrivalRemoval {
         };
     }
 
-    /** 0x1001: voltage only (the voltage → percentage curves are per-device data that is not available). */
+    /** 0x1001: a voltage; the percentage comes from the device's G HUB power model when there is one (§5.6.3). */
     private onBatteryVoltage(entry: Entry, i: BatteryVoltageInfo): void {
-        entry.info.battery = {
-            deviceId: entry.info.deviceId,
-            charging: false,
-            simpleBattery: false,
-            criticalLevel: false,
-            millivolts: i.millivolts,
-        };
+        // Bit 7: external power; then bits 0-2: 0 charging, 1 full, 2 not charging (Linux, Solaar;
+        // Options+ forces 100 % on low3 == 1). Seen on a G Pro Wireless on its cable: 0x80.
+        const state: ChargeState = !i.flagBit7 ? 'discharging' : i.flagLow3 === 0 ? 'charging' : i.flagLow3 === 1 ? 'full' : 'discharging';
+        entry.voltage = { millivolts: i.millivolts, state };
+        entry.info.battery = this.voltageBattery(entry);
     }
 
     /** 0x1F20: the measurement is a voltage in millivolts, handled like 0x1001. */
     private onADCMeasurement(entry: Entry, m: ADCMeasurement): void {
-        entry.info.battery = {
+        // Flags: 0x01 discharging, 0x03 charging, 0x07 full, 0x0F unknown (Linux).
+        const flags = (m.bit0 ? 1 : 0) | (m.bit1 ? 2 : 0) | (m.bit2 ? 4 : 0) | (m.bit3 ? 8 : 0);
+        const state: ChargeState = flags === 0x03 ? 'charging' : flags === 0x07 ? 'full' : 'discharging';
+        entry.voltage = { millivolts: m.measurement, state };
+        entry.info.battery = this.voltageBattery(entry);
+    }
+
+    /** A voltage sample as a `Battery`: the power model's percentage when there is one (100 when full). */
+    private voltageBattery(entry: Entry): Battery | undefined {
+        const v = entry.voltage;
+        if (!v) {
+            return undefined;
+        }
+        const percentage = v.state === 'full' ? 100 : entry.powerModel?.percentage(v.millivolts, v.state);
+        return {
             deviceId: entry.info.deviceId,
-            charging: false,
+            percentage,
+            charging: v.state === 'charging',
             simpleBattery: false,
             criticalLevel: false,
-            millivolts: m.measurement,
+            millivolts: v.millivolts,
         };
     }
 

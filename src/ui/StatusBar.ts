@@ -150,7 +150,9 @@ export class StatusBar implements vscode.Disposable {
         }
         if (b.percentage !== undefined) {
             const n = Math.round(b.percentage);
-            return b.charging ? STRINGS.chargingPercentage(n) : STRINGS.percentage(n);
+            const text = b.charging ? STRINGS.chargingPercentage(n) : STRINGS.percentage(n);
+            // A percentage from a voltage is an estimate: show the reading it came from.
+            return b.millivolts !== undefined ? `${text} (${(b.millivolts / 1000).toFixed(2)} V)` : text;
         }
         if (b.charging) {
             return STRINGS.charging;

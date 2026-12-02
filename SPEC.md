@@ -754,7 +754,7 @@ The extension reproduces both conditions exactly as the code reads; their intent
   `percent`, `power`, `nominal_voltage`, `default_unit` (`milliwatts`/`milliamps`), `milliseconds`,
   `proportionalTo`. No voltage table exists in `.rdata`.
 
-**The curves cannot be extracted.** The per-device depots that hold them use container format
+**Options+'s curves cannot be extracted.** The per-device depots that hold them use container format
 `0x20210506` (reader `0x141af7f68–0x141af7f78`): `u32le magic`, `u32le headerLen`, JSON header
 `{"header-sha", "key-id"}`, then a body encrypted with **AES-GCM** ("IV must not be empty for AES-128-GCM"
 `0x141afa744`, "Failed to initialize AES_GCM module." `0x141afa7aa`). Keys are looked up by `key-id` in
@@ -762,7 +762,50 @@ The extension reproduces both conditions exactly as the code reads; their intent
 (`0x141ad9fc8`), and depots are RSA-signed (`depot_verifier_rsa`, `0x141adb390`). These are Logitech's
 access-controlled data; the project does not decrypt them.
 
-**Consequence:** the extension publishes the voltage (`millivolts`) for 0x1001 devices and no percentage.
+**G HUB publishes the same kind of model in the clear.** Logitech G HUB (2026.8, build 894860) keeps one
+`battery.xml` power model per voltage-only device in that device's depot, and its depots are plain:
+
+- **Pipeline** (`https://updates.ghub.logitechg.com`, S3 behind CloudFront, byte ranges supported; found from the
+  strings `pipeline/v2/update`, `update.json`, `details.json` in `lghub_updater.exe`):
+  `/pipeline/v2/update/ghub14/win/public/update.json` is the current build (`buildId`, `version`, ~200 bytes);
+  `…/details.json` (~1.1 MB) lists every depot of that build as `{name, url: "/depots/<uuid>/<name>.depot", size, mac}`
+  (788 depots, none with a cipher suite). A depot's uuid changes with its content.
+- **Depot container** (magic `0x20170110`): `u32le magic`, `u32le indexLength`, JSON index `{"files": [{"name", "mode"}]}`,
+  then each file in index order as `u32le length` + bytes. Single files inside may be access-controlled containers
+  (magic `0x20210521`, `{"key-id", …}` + encrypted body): 65 of the 76 `core/data/devices/devices_*.json` device lists
+  are; the project does not decrypt them and does not need them.
+- **Power model** (`<powermodel vid pid>`; 55 files in 302 device depots, 23 distinct pids, none encrypted). The `pid` is
+  one of the model's product ids, wireless or USB (G Pro Wireless `4079`, G915 `c33e`). Sections, rows in CDATA:
+  - `<discharge format="default">`: `minutes, volts (closed-circuit), mWh drawn`; the remaining charge is
+    `1 − mWh / total mWh`. Resampled at 1 % steps, the G Pro Wireless curve is the 100-entry table of Linux
+    `hidpp20_map_battery_capacity` (mean difference 0.9 mV). `format="direct"` (G735): `volts, percent`.
+  - `<charging format="default">`: `volts, percent`; the voltage stops rising at the constant-voltage phase (G Pro
+    Wireless: 4.200 V from 68 % to 99 %). `format="charging_topping"`: an `<ascending>` section in that form and a
+    `<descending>` constant-voltage section. `<charging_time_slots>` and its attributes drive G HUB's time-based estimate.
+  - Some models (PRO X Wireless mouse, G303 Wireless) have only `<capacity>` and power blocks, no curve.
+
+**0x1001 flags** (byte 2; names from Linux `hidpp20_battery_map_status_voltage` and Solaar, which agree): bit 7 external
+power; with it, bits 0–2: 0 charging, 1 full, 2 not charging; bit 3 fast charge, bit 4 slow charge, bit 5 critical.
+Verified: a G Pro Wireless on its cable reports `0x80`. **0x1F20 flags** (Linux): `0x01` discharging, `0x03` charging,
+`0x07` full, `0x0F` unknown.
+
+**Extension mapping:**
+1. **State:** 0x1001: charging when bit 7 and `low3 == 0`; full when bit 7 and `low3 == 1`; otherwise discharging.
+   0x1F20: charging at `0x03`, full at `0x07`, otherwise discharging. `charging` is published only for charging.
+2. **Percentage** (`src/battery/curves/PowerModel.ts`): full → 100 (as Options+). Otherwise the device's power model:
+   discharging → the discharge curve; charging → the charging curve (`<ascending>` for `charging_topping`), or none.
+   Points are merged per voltage (discharge: the mean; charging: the first, lowest percentage), made non-decreasing,
+   and interpolated linearly; the result is rounded and capped at 99 (as Options+). Without a model, no percentage:
+   the voltage is shown.
+3. **Model lookup** (`src/battery/curves/CurveCatalog.ts`), once per device that has 0x1001 or 0x1F20, by the
+   interface's pid and the model's pids on every transport (0x0003 `pid1..pid3`, §6A.5; a G Pro Wireless on its
+   cable reports `4079, c088`). Sources in order: G HUB's installed depots (`%ProgramData%\LGHUB\depots\<build>\<depot>\`);
+   the extension's cache (global storage `ghub/catalog.json` and `ghub/depots/<uuid>/<depot>/<file>`, mirroring the
+   depot URL); the pipeline. The pipeline is asked for `update.json` at most once a day; when the build differs from
+   the cached one, every device depot (all but core, applets, drivers, SDKs, firmware and string depots) is read for its
+   power model files, so the requests do not depend on the user's devices (~1 s). A scan with failed depots keeps the old
+   build id so that the next check retries. A device without a model gets the G Pro Wireless model (`4079`) as the
+   general curve. Setting `logi.downloadBatteryCurves` (default on) allows the pipeline; offline, the cache is used.
 
 #### 5.6.4 Feature 0x1F20 → `Battery`
 
@@ -770,7 +813,7 @@ The provider `feature_1f20_adc_measurement` reads function 0 with argument 0 (`0
 vtable `+8`) and emits `{u32 = word0, b4 = byte2, b5 = this+0x1d9, b6 = b5 ? byte4 : 0, b7 = 0}` into the same
 `battery_helper` slot as 0x1001 (`0x140ed7260`; signal `0x140e2ecd0`). A failed read still emits zeros. So
 0x1F20 is a second voltage source for the same voltage model (§5.6.3), with `word0` in the millivolt position.
-**The extension treats `word0` as millivolts and shows it like 0x1001.**
+**The extension treats `word0` as millivolts and handles it like 0x1001 (§5.6.3), with the 0x1F20 flags.**
 
 #### 5.6.5 Several battery features on one device: no priority
 
@@ -1126,8 +1169,8 @@ For the status bar, a device that switches to another host is seen as a disconne
   `battery/%s/percentage` (`0x140ed4de1`, written by `0x140ed5f30`). On the first sample after start
   (`0x140ed62b0`) the cached percentage is used if not charging and the voltage is within the model threshold;
   a cache older than 300 s is dropped (`0x140ed6589`); afterwards the percentage only rises while charging and
-  only falls while discharging (`0x140ed65f4`). It applies to the voltage model's percentage, which the extension
-  cannot compute (§5.6.3), so the extension has no cache.
+  only falls while discharging (`0x140ed65f4`). It applies to the voltage model's percentage; the extension computes
+  that percentage from G HUB's power model (§5.6.3) without this cache or smoothing.
 - **Disconnected devices:** no "disconnected" battery state is published anywhere; deactivation only
   unsubscribes (`0x141098cd0`, `0x140ed7049`). The last published value stays.
 
@@ -1171,12 +1214,14 @@ These follow the Options+ desktop UI (`logioptionsplus` Electron app, `app.asar`
      `media/lucide.woff`, contributed as `lucide-mouse`, `lucide-joystick`, `lucide-touchpad`, `lucide-headset`, `lucide-mic`,
      `lucide-speaker` (VS Code requires icon ids of the form `component-iconname`; a one-segment id is rejected)
    - with a percentage (0x1000, 0x1004): `<icon> <percentage>%`; with a level only: `<icon> <LEVEL>`;
-     with a voltage only (0x1001, 0x1F20, §5.6.3): `<icon> <volts>V`; `$(zap)` after the value when charging;
+     with a voltage only (0x1001, 0x1F20, §5.6.3): `<icon> <percentage>%` from the device's power model, or
+     `<icon> <volts>V` without one; `$(zap)` after the value when charging;
      `<icon>` alone until the first battery value is read
    - background: `statusBarItem.errorBackground` if any not charging device is CRITICAL (below 11 %, or
      level CRITICAL), else `statusBarItem.warningBackground` if any is LOW (11–33 %, or level LOW)
 2. **Tooltip:** plain text, one line per listed device: `<name>: <copy>`, the copy being the Options+ battery copy
-   above (a voltage-only device shows `<volts> V`).
+   above; a percentage from a voltage is followed by the reading, `(<volts> V)`, and a voltage-only device without a
+   power model shows `<volts> V`.
 3. **Startup:** nothing is shown until the first enumeration finishes (Options+ shows an empty view while loading).
 4. **No devices:** `$(plug)`, tooltip "CONNECT YOUR DEVICE(S)".
 5. **Refresh:** none by the user, as in Options+. Values update from battery events (§5) and connection changes (§6A),

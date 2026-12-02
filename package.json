@@ -31,6 +31,11 @@
           "type": "boolean",
           "default": false,
           "description": "Log every HID report sent and received to the Logi output channel."
+        },
+        "logi.downloadBatteryCurves": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "Devices that report only a battery voltage are shown as a percentage using Logitech G HUB's battery curves. When a device needs one and no local G HUB installation has it, the curves are downloaded from Logitech's G HUB update server (`updates.ghub.logitechg.com`) once per G HUB release and cached. When off, only a local G HUB installation is used, and other voltage-only devices show volts."
         }
       }
     },
