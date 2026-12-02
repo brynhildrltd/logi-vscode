@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.0
+
+- Status bar behaves like Logitech Options+: nothing shown until the first scan finishes; inactive devices stay listed with their icon only; "CONNECT YOUR DEVICE(S)" when there are none; Options+ battery wording in the tooltip; red background for critical and yellow for low batteries; devices ordered as in Options+.
+
 ## 0.2.0
 
 - Battery percentage for devices with feature 0x1004 (unified battery).

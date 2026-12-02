@@ -1093,34 +1093,52 @@ For the status bar, a device that switches to another host is seen as a disconne
 
 **Extension mapping:** the status bar is the UI, so the extension reads every battery feature when a device
 connects (the equivalent of the UI's live GET) and subscribes to their events. It re-reads 0x1001/0x1F20 every
-60 s while connected. A disconnected device keeps its last value in the model; the status bar shows connected devices only (§7).
+60 s while connected. A disconnected device keeps its last value in the model; the status bar shows it as INACTIVE without a value (§7).
 
-## 7. Status bar behaviour (product design, proposed defaults)
+## 7. Status bar behaviour
 
-These are product decisions, not protocol facts. The owner may change them.
+These follow the Options+ desktop UI (`logioptionsplus` Electron app, `app.asar`; English copy from
+`data/strings/en-US.yaml`). The UI code is string-array obfuscated; offsets below are into the statically decoded bundle.
 
-1. **One status bar item** (right side, priority 50), named "Logi Status", one segment per connected device with
-   battery data (one per device name), separated by two spaces:
+**What Options+ does**
+
+- **Startup:** one `fetchDevicesInfo` saga sets `showLoadingScreen`, GETs `/devices/list`, and clears the flag 250 ms
+  after it finishes, error or not. While loading, the list renders an empty `div#device-not-connected` (no spinner, no
+  text). No cached list from a previous session was found.
+- **Refresh:** no user-triggered battery refresh. Battery comes from `/battery/state/changed` events and from a GET of
+  `/battery/<id>/state`, made for every device at startup and again on every `/devices/state/changed`. No polling.
+- **No devices:** `figure#no-device` with `DEVICE_LIST_CONNECT_YOUR_DEVICES` = "CONNECT YOUR DEVICE(S)".
+- **Disconnected devices:** the list keeps every device except `state == ABSENT` (`Device.State`: ABSENT 1, PRESENT 2,
+  NOT_CONNECTED 3, …, INACTIVE 7, …, ACTIVE 11). A device that is not ACTIVE shows a disabled "INACTIVE"
+  (`DEVICE_LIST_DISCONNECTED`) and **no battery**, not even the last value. Virtual devices are not listed.
+- **Battery:** thresholds 90 FULL, 66 ALMOST_FULL, 34 GOOD (green), 11 LOW (orange), below CRITICAL (red); charging is
+  orange. Tooltip copy: "Battery level {N}%", "Charging {N}%", "Charging", "Battery is full", "Battery level is good",
+  "Battery level is low", "Battery level is critical".
+- **Order:** by type: DIAL 1, CONTEXTUAL_KEYS 2, MOUSE 3, TOUCHPAD 4, TRACKBALL 5, CAMERA 6, ILLUMINATION_LIGHT 7,
+  HEADSET 8, PRESENTER 9, RECEIVER 10, others 99, KEYBOARD 100; ties by id.
+
+**Extension mapping**
+
+1. **One status bar item** (right side, priority 50), named "Logi Status". It lists every known device except virtual
+   devices and devices known to have no battery feature, in the Options+ order, two spaces apart:
    - `<icon>` is the device type (§4.2.1): codicon `keyboard` for keyboards and numpads; Lucide `mouse` for mice,
      `joystick` for trackballs, `touchpad` for touchpads, `headset` for headsets, `mic` for microphones, `speaker` for
      speakers; codicon `device-desktop` otherwise. The Lucide glyphs (ISC licence) ship as a six-glyph font,
      `media/lucide.woff`, contributed as `mouse`, `joystick`, `touchpad`, `headset`, `mic`, `speaker`
-   - with a percentage (0x1000, 0x1004): `<icon> <percentage>%`
-   - with a level only: `<icon> <LEVEL>`, where LEVEL is one of CRITICAL, LOW, GOOD, FULL
-   - with a voltage only (0x1001, 0x1F20, §5.6.3): `<icon> <volts>V`
-   - `$(zap)` after the value when `charging` is true
-   - warning colouring when `critical_level` is true
-2. **Tooltip:** plain text, one line per shown device: `<name>: <percentage or level>[, <volts> V][, charging][, critical]`. No transport.
-3. **No devices:** `$(question) no logi`, tooltip "No Logitech HID++ devices responding.". **Startup:** the last shown
-   segments (kept in global state) followed by `$(sync~spin)`, tooltip "Updating Logitech battery status…"; with no
-   cache, `$(sync~spin) logi`, tooltip "Looking for Logitech devices…".
-4. **Click:** forces re-enumeration and a re-read; a `$(sync~spin)` follows the values until it finishes; clicks during a refresh
-   are ignored. **Commands:** `Logi: Refresh`, `Logi: Show Log` (an output channel
-   that logs requests and replies in the agent's log style, e.g. "-hid- … [W]: … len=…").
-5. **Freshness (mirrors the agent, §6A.7):** values update from battery events (§5) and connection changes
-   (§6A); voltage-only devices (0x1001/0x1F20) are re-read every 60 s while connected.
-6. **Disconnected device:** leaves the status bar text and tooltip. Its last value is kept in the model (the agent
-   publishes no disconnected state, §6A.7) and shows again when it reconnects.
+   - connected, with a percentage (0x1000, 0x1004): `<icon> <percentage>%`; with a level only: `<icon> <LEVEL>`;
+     with a voltage only (0x1001, 0x1F20, §5.6.3): `<icon> <volts>V`; `$(zap)` after the value when charging
+   - not connected (INACTIVE): `<icon>` alone, no battery value
+   - background: `statusBarItem.errorBackground` if any connected, not charging device is CRITICAL (below 11 %, or
+     level CRITICAL), else `statusBarItem.warningBackground` if any is LOW (11–33 %, or level LOW)
+2. **Tooltip:** plain text, one line per listed device: `<name>: <copy>`, the copy being "INACTIVE" or the Options+
+   battery copy above (a voltage-only device shows `<volts> V`).
+3. **Startup:** nothing is shown until the first enumeration finishes (Options+ shows an empty view while loading).
+4. **No devices:** `$(plug)`, tooltip "CONNECT YOUR DEVICE(S)".
+5. **Refresh:** values update from battery events (§5) and connection changes (§6A), and voltage-only devices are
+   re-read every 60 s (§6A.7). In addition, a click forces re-enumeration and a re-read, with `$(sync~spin)` after the
+   devices until it finishes; clicks during a refresh are ignored (Options+ has no equivalent; owner request).
+   **Commands:** `Logi: Refresh`, `Logi: Show Log` (an output channel that logs requests and replies in the agent's log
+   style, e.g. "-hid- … [W]: … len=…").
 
 ## 8. Packaging
 

@@ -41,6 +41,8 @@ export interface DeviceInfo {
     connection: string;
     deviceType: DeviceType;
     connected: boolean;
+    /** Whether the device has a battery feature; undefined until its features have been read. */
+    hasBattery?: boolean;
     battery?: Battery;
 }
 
@@ -218,6 +220,7 @@ export class BatteryModel implements DeviceManager.ArrivalRemoval {
             });
             entry.features.push(adc);
         }
+        entry.info.hasBattery = entry.features.length > 0;
         entry.discovered = true;
     }
 
