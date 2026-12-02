@@ -3,6 +3,7 @@
   "displayName": "Logi",
   "description": "Logitech device battery in the status bar",
   "publisher": "brynhildr",
+  "icon": "media/icon.png",
   "license": "MIT",
   "version": "0.3.0",
   "engines": {
