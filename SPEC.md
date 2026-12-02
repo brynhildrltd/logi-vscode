@@ -1124,7 +1124,8 @@ These follow the Options+ desktop UI (`logioptionsplus` Electron app, `app.asar`
    - `<icon>` is the device type (§4.2.1): codicon `keyboard` for keyboards and numpads; Lucide `mouse` for mice,
      `joystick` for trackballs, `touchpad` for touchpads, `headset` for headsets, `mic` for microphones, `speaker` for
      speakers; codicon `device-desktop` otherwise. The Lucide glyphs (ISC licence) ship as a six-glyph font,
-     `media/lucide.woff`, contributed as `mouse`, `joystick`, `touchpad`, `headset`, `mic`, `speaker`
+     `media/lucide.woff`, contributed as `lucide-mouse`, `lucide-joystick`, `lucide-touchpad`, `lucide-headset`, `lucide-mic`,
+     `lucide-speaker` (VS Code requires icon ids of the form `component-iconname`; a one-segment id is rejected)
    - connected, with a percentage (0x1000, 0x1004): `<icon> <percentage>%`; with a level only: `<icon> <LEVEL>`;
      with a voltage only (0x1001, 0x1F20, §5.6.3): `<icon> <volts>V`; `$(zap)` after the value when charging
    - not connected (INACTIVE): `<icon>` alone, no battery value
