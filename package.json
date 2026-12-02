@@ -4,9 +4,9 @@
   "description": "Logitech device battery in the status bar",
   "publisher": "brynhildr",
   "license": "MIT",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "engines": {
-    "vscode": "^1.146.0"
+    "vscode": "^1.59.0"
   },
   "categories": [
     "Other"
@@ -51,7 +51,7 @@
   },
   "devDependencies": {
     "@types/node": "24.x",
-    "@types/vscode": "^1.146.0",
+    "@types/vscode": "1.59.0",
     "@vscode/vsce": "^4.1.1",
     "esbuild": "^0.28.1",
     "eslint": "^10.5.0",

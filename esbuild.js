@@ -34,6 +34,7 @@ async function main() {
 		sourcemap: !production,
 		sourcesContent: false,
 		platform: 'node',
+		target: 'node14.16',
 		outfile: 'dist/extension.js',
 		external: ['vscode', 'node-hid'],
 		logLevel: 'silent',

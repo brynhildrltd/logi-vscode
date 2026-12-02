@@ -426,8 +426,11 @@ The function number goes into the high nibble of byte 3, as `(fn << 4) | swid` (
 | `GetFeature(featureId)` (`0x14099c7e0`) | fn 0, params `[featureId >> 8, featureId & 0xFF]` | zero-padded to 3 bytes (decoder `0x1409a1103–0x1409a114f`): `index = r[0]`; `obsolete = r[1] bit 7`; `hidden = r[1] bit 6`; `engineering = r[1] bit 5`; `profile = r[1] bit 4` (only applied when a context flag is set); `version = r[2]` |
 | `GetProtocolVersion` (`0x14099d590`) | fn 1, params `[0, 0, ping]` | at least 3 bytes: `protocol = r[0]`, `targetsw = r[1]`, `ping_received = r[2]` |
 
-How the agent decides that a feature is absent from the `GetFeature` reply is **unresolved** (the
-error name `FeatureNotPresent` exists, §4.4, but its check was not traced). Open item O-1 (§9).
+**A feature is absent when the reply's `index` byte is 0.** `Device::load_feature` (HID++ 2.0 lambda,
+`0x140b7eeb8`) tests the index (`test ebx,ebx; je` at `0x140b7eebe`) and branches to "Device::load_feature(0x%04x)
+failing with FeatureNotPresent because device says so" (`0x140b7f100–0x140b7f12d`); otherwise it creates the
+feature at that index (`0x140b7f007`). A second `load_feature` lambda (`0x140b7e430`) makes the same check
+(`0x140b7e49a`). `FeatureNotPresent` is error 0x1E (§4.4).
 
 The ping of §3.5.3 is this `GetProtocolVersion` call. The reply must echo the ping byte.
 
@@ -705,25 +708,27 @@ These subscribe to the feature events and fill `logi.protocol.wireless.Battery` 
 
 #### 5.6.2 Feature 0x1004 → `Battery` (`feature_1004_unified_battery_status`, `0x1411259d0`)
 
-Input is the event tuple of §5.1.4: `(arg1 = [0], level, arg3 = [2] & 7, …)`.
+The thunk `0x1409ddaf0` calls the provider with `(stateOfCharge = [0], level, chargingStatus = [2] & 7,
+[3] & 7, [4] & 1, [5] & 1)` (registers `edx`, `r8d`, `r9d`, then the stack).
 
 | `Battery` field | Value |
 |---|---|
-| (nothing published) | if `arg1 == 4` (`0x141125a2d`) |
-| `charging` | `arg3 == 1` |
+| `percentage` | `(float) stateOfCharge` (`0x141125a77`) |
+| `charging` | `chargingStatus == 1` (`0x141125a82`) |
 | `simple_battery` | `true` |
 | `critical_level` | `level == 0` |
-| `level` | `level` 0 → 15, 1 → 30, 2 → 50, 3 → 100, otherwise 0 (`0x141125a82–0x141125ac9`); these are the `Warning.Level` values CRITICAL, LOW, GOOD and FULL |
-| `percentage` | **not written on this path** |
+| `level` | `level` 0 → 15, 1 → 30, 2 → 50, 3 → 100, otherwise 0 (`0x141125a97–0x141125ac9`); these are the `Warning.Level` values CRITICAL, LOW, GOOD and FULL |
 
-Republish rules seen: another publish happens when more than 86 400 s (`0x15180`, via `_time64`) have
-passed since the last one, or when `arg1` changed (`0x141125c7d`, `0x141125c85`). A further path is
-gated on `arg1 <= 30` (`0x141125cf2`).
+Two paths fill it:
+- **Event path** (`0x1411259d0`): nothing is published when **`stateOfCharge == 4`** (`0x141125a2d` compares
+  the state-of-charge argument). After a publish the agent sends `/battery/%s/state` and `/battery/state/changed`
+  (`0x141125b07`, `0x141125b72`). A low-battery notice record `battery/%s/warning_notification {time, value}` is
+  refreshed when more than 86 400 s have passed or the state of charge changed (`0x141125c75–0x141125ced`), and
+  `/low_battery/notify` is sent only if `stateOfCharge <= 30` (`0x141125cf2`). Notifications are out of scope.
+- **GET path** (`/battery/%s/state`, `0x141125da0` → `0x141125490`): a live function-1 read (§5.1.2), mapped the
+  same way, except that nothing is published when **`chargingStatus == 4`** (`0x141125518`).
 
-**Unresolved and must not be guessed:** where 0x1004 state-of-charge becomes `percentage`, and why
-`arg1 == 4` suppresses publishing. Until resolved, the extension shows the **level** (CRITICAL, LOW, GOOD
-or FULL), `charging` and `critical_level` for 0x1004 devices exactly as the agent publishes them, and
-shows no number.
+The extension reproduces both conditions exactly as the code reads; their intent was not established.
 
 #### 5.6.3 Feature 0x1001 → `Battery`: a voltage model driven by per-device data
 
@@ -749,13 +754,33 @@ shows no number.
   `percent`, `power`, `nominal_voltage`, `default_unit` (`milliwatts`/`milliamps`), `milliseconds`,
   `proportionalTo`. No voltage table exists in `.rdata`.
 
-**Consequence:** a 0x1001 percentage needs the per-device XML curve, which ships in Logitech's
-per-device data depots, not in the agent. **Open decision for the project owner:** extract and ship those
-curves (they are vendor data files, not code), or show voltage-only devices without a percentage.
+**The curves cannot be extracted.** The per-device depots that hold them use container format
+`0x20210506` (reader `0x141af7f68–0x141af7f78`): `u32le magic`, `u32le headerLen`, JSON header
+`{"header-sha", "key-id"}`, then a body encrypted with **AES-GCM** ("IV must not be empty for AES-128-GCM"
+`0x141afa744`, "Failed to initialize AES_GCM module." `0x141afa7aa`). Keys are looked up by `key-id` in
+`logi::pipeline::keymaster`, which is filled by `keymaster_download_job` from Logitech's update pipeline
+(`0x141ad9fc8`), and depots are RSA-signed (`depot_verifier_rsa`, `0x141adb390`). These are Logitech's
+access-controlled data; the project does not decrypt them.
 
-#### 5.6.4 Feature 0x1F20 → `Battery`: unresolved
+**Consequence:** the extension publishes the voltage (`millivolts`) for 0x1001 devices and no percentage.
 
-#### 5.6.5 Feature priority when a device has several battery features: unresolved
+#### 5.6.4 Feature 0x1F20 → `Battery`
+
+The provider `feature_1f20_adc_measurement` reads function 0 with argument 0 (`0x140ef2b60`, via the feature's
+vtable `+8`) and emits `{u32 = word0, b4 = byte2, b5 = this+0x1d9, b6 = b5 ? byte4 : 0, b7 = 0}` into the same
+`battery_helper` slot as 0x1001 (`0x140ed7260`; signal `0x140e2ecd0`). A failed read still emits zeros. So
+0x1F20 is a second voltage source for the same voltage model (§5.6.3), with `word0` in the millivolt position.
+**The extension treats `word0` as millivolts and shows it like 0x1001.**
+
+#### 5.6.5 Several battery features on one device: no priority
+
+`battery_manager` (constructor `0x14107f0a0`) tries every battery feature in turn and builds a provider for
+**each one present**: 0x1000 (`0x14107f1fc`), 0x1004 (`0x14107f3e1`), 0x1001 (`0x14107f9a6`), 0x1F20
+(`0x14107fcf4`), all pushed onto one vector (`+0x120`, `0x140ef34e0`). There is no exclusion. If 0x1001 or
+0x1F20 is present (`0x14107f539–0x14107f570`), a `battery_helper` (`0x140ed4d50`) is created from the device's
+`battery` resource, with a `battery_model` (§5.6.3). **The extension subscribes to every battery feature the
+device has; the most recent report wins.** Which GET handler wins when both 0x1000 and 0x1004 register
+`/battery/%s/state` is unresolved.
 
 #### 5.6.6 Warning thresholds and notifications
 
@@ -798,9 +823,30 @@ sizing follows §3.2.2.
   | `0xC52F`, `0xC534` | 2 | (falls through to `"Other"`) |
   | any other | 1 | `"Unifying receiver"` |
 
-- The full PID list that makes the agent build a `UnifyingBus` (instead of a plain `Device`) for an
-  interface is **unresolved** (`DeviceManager::makeDevice` logs "making a unifying bus" / "making a
-  device", `0x140b1201a`, `0x140b122df`). Open item O-2 (§9).
+- **Which interfaces become a `UnifyingBus`** (`DeviceManager::makeDevice`, `0x140b11e90`):
+  1. Config item 6 "Unifying" (`DeviceManager +0x53c`) must be set and arg4 must be 0 (`0x140b11ef0–0x140b11eff`).
+     The only caller, `onPlugHandler` (`0x140b131de`), passes 0. At startup the agent sets config items 0, 1, 6, 7
+     and 9 (Bluetooth, Ble, Unifying, Usb, UnifyingBrb) to true (`0x1413edb10`); the ConfigItem names come
+     from the to-string table at `0x140bc03f0`.
+  2. The receiver's PID must be in this table (`0x140b11f05–0x140b1200c`), which also gives **`maxDevices`**:
+
+     | PID | maxDevices | PID | maxDevices | PID | maxDevices |
+     |---|---|---|---|---|---|
+     | `C52B` | 6 | `C53D` | 1 | `C545` | 2 |
+     | `C52F` | 2 | `C53E` | 1 | `C546` | 6 |
+     | `C534` | 2 | `C53F` | 1 | `C547` | 2 |
+     | `C539` | 1 | `C540` | 1 | `C548` | 6 |
+     | `C53A` | 7 | `C541` | 2 | `C54D` | 2 |
+     | `C53B` | 1 | `C543` | 1 | | |
+
+     On a match the agent logs "making a unifying bus" (`0x140b1201a`) and passes `maxDevices` to the
+     `UnifyingBus` factory (`0x140bb7670`, `r9d`), which stores it at object field `+0x12D0` (`0x140bb231f`;
+     read by `onRead` as `[r15 + 0x1050]` through the sub-object at `+0x280`). Any other PID: "making a device"
+     (`0x140b122df`).
+  3. Before `makeDevice`, `onPlugHandler` filters by the hardware device's bus kind (vtable `+0x68`,
+     `0x140b12b3c–0x140b12bbe`): kind 1 needs "Unifying", kind 2 "Bluetooth", kind 3 "Ble"; kind 0 is accepted if
+     `0xC500 <= PID <= 0xC5FF` and "Unifying" is set, otherwise it needs "Usb". A suppressed kind logs "ignoring
+     suppressed device".
 
 ### 6.3 Enumerating the devices behind a receiver
 
@@ -827,9 +873,23 @@ feature 0x0005 on the device itself.
 
 ### 6.4 Unresolved in §6
 
-- What `byte3 == 2` means in the `0x41` and `0x40` notifications (named `protocol_type`).
-- What `maxDevices` (bus field `+0x1050`) is initialised from (open item O-3, §9).
+- The meaning of the value 2 of `protocol_type` (`byte3` of `0x41`/`0x40`). Its behaviour is established
+  (§6A.3): a `0x41` with `byte3 == 2` is skipped (`0x140bbc130–0x140bbc145`), and a `0x40` is a disconnect only
+  with `byte3 == 2` (`0x140bbc303–0x140bbc311`). The value is stored in `UnifyingDevice +0x1fc` (constructor
+  `0x140be3c4e–0x140be3d53`) and never read again in devio.
 - The name of receiver kind 2.
+
+### 6.5 macOS
+
+From the macOS agent (`MacOSBus` / `MacOSDevice`, over IOKit):
+- Matching: vendor `0x046D` with usage page `0xFF00` usage 2, or usage page `0xFF43`.
+- Open: `IOHIDDeviceOpen(device, 0)` (not seized), so other software keeps access.
+- Input reports are delivered as received (no padding to 20 bytes); the reader pads as in §3.
+- Writes are sized as on Windows (`0x10` up to 7 bytes, `0x11` up to 20, `0x12` up to 64) and sent as output
+  reports with `IOHIDDeviceSetReport`, the report id byte included.
+- Bluetooth devices and power (sleep/wake) callbacks have their own handling, which this extension does not need.
+
+The extension reaches the same result through hidapi (`HIDAsync.open` with `nonExclusive: true`).
 
 ## 6A. Device lifecycle and connection changes
 
@@ -900,8 +960,15 @@ announcing a device:
     to manager", `0x140aaf96c`). There is no static PID list in the binary.
 
   Combining therefore only applies to Centurion (Avnera audio) devices that the agent has learned about.
-  **The extension does not combine**: it treats each HID++ collection that it opens (§6) as one device
-  endpoint. This matches the agent for every device that is not a Centurion headset.
+
+**Extension behaviour (platform requirement, verified on hardware):** with hidapi on Windows, the short
+(`0x10`, usage 1) and long (`0x11`, usage 2) HID++ reports of one receiver or device are separate collections
+with separate paths (`…&col01#…&0000#{guid}`, `…&col02#…&0001#{guid}`). Replies to a short request arrive as long
+reports on the other collection. The extension's `CombinerBus` therefore groups the HID++ collections of one
+physical device (same path with the `&colNN` part and the collection suffix removed) into one
+`CombinerDevice`: reads from all collections are merged, and each write goes out as the smallest output report
+that fits (§3.2.2), on the collection that accepts that report id (learned by trying, since hidapi exposes no
+report descriptor). On macOS all collections share one path, so the group has a single member.
 
 ### 6A.3 Wireless device turning on or off behind a receiver (`devio::UnifyingBus`, `UnifyingDevice`)
 
@@ -1000,38 +1067,69 @@ Names only (0x1814 `GetHostInfo(*nbHost, *currHost, *flags)`, `SetCurrentHost`, 
 `CookieChange::onCookieChange`; 0x1815 `GetFeatureInfos`, `GetHostInfos`, …). Byte layouts are unresolved.
 For the status bar, a device that switches to another host is seen as a disconnect (§6A.3), which is enough.
 
-### 6A.7 Battery after reconnect and caching: unresolved
+### 6A.7 Battery after reconnect, polling and caching
 
-The trigger for re-reading battery after (re)connect, and whether battery is cached across disconnects
-(`BatteryCache`, settings keys `battery/%s/percentage`, `battery/%s/warning`), were not established.
+- **Activation on connect:** `device_base::on_interface_state_update` / `add_interface` → `_request_state_check`
+  (`0x140dfd470`) → `on_state_check` (`0x140e145e0`, "Starting interface…") → `device_interface::start`
+  (`0x140e2cf20`) → `_start` (`0x140e27040`) → `devio_interface::_on_start` (`0x140f902e0`), which activates the
+  battery providers (`0x140f90597`, vtable `+0x58` on each). Disconnect runs the reverse chain through
+  `devio_base_interface::on_disconnect` → `_check_ready` (`0x140e40d90`) → `_stop` → `_on_stop` (`0x140f90840`),
+  which deactivates them (vtable `+0x60`).
+- **On activation:** 0x1000 and 0x1004 only subscribe (`0x141098c20`) and are read live when the UI asks
+  (`/battery/%s/state`, §5.6.2; 0x1000 `_current_battery` `0x141123b10`). 0x1001 subscribes and **reads at once**
+  (`0x140ef1720`); 0x1F20 reads at once (`0x140ef3000`). Deactivation only unsubscribes.
+- **Polling:** 0x1000 and 0x1004 have no timer. For 0x1001/0x1F20 the `battery_helper` timer (`+0x98`) re-reads
+  every **60 000 ms** (`0x140ecef20` returns `0xEA60`; started at `0x140ed6fd0`, wired at `0x140ed5331`). A sample
+  identical to the previous one is ignored (`0x140ed7290–0x140ed72ce`); a change of the charging flag restarts
+  the timer (`0x140ed72dc`).
+- **Cache:** only for 0x1001/0x1F20. `BatteryCache {percentage, time, mV, is_charging}` lives under settings key
+  `battery/%s/percentage` (`0x140ed4de1`, written by `0x140ed5f30`). On the first sample after start
+  (`0x140ed62b0`) the cached percentage is used if not charging and the voltage is within the model threshold;
+  a cache older than 300 s is dropped (`0x140ed6589`); afterwards the percentage only rises while charging and
+  only falls while discharging (`0x140ed65f4`). It applies to the voltage model's percentage, which the extension
+  cannot compute (§5.6.3), so the extension has no cache.
+- **Disconnected devices:** no "disconnected" battery state is published anywhere; deactivation only
+  unsubscribes (`0x141098cd0`, `0x140ed7049`). The last published value stays.
+
+**Extension mapping:** the status bar is the UI, so the extension reads every battery feature when a device
+connects (the equivalent of the UI's live GET) and subscribes to their events. It re-reads 0x1001/0x1F20 every
+60 s while connected. A disconnected device keeps its last value, which the tooltip shows as "disconnected (last: …)".
 
 ## 7. Status bar behaviour (product design, proposed defaults)
 
 These are product decisions, not protocol facts. The owner may change them.
 
 1. **One status bar item** (right side), one segment per device with battery data:
-   - with a percentage (0x1000): `<icon> <percentage>%`
-   - with a level only (0x1004, §5.6.2): `<icon> <LEVEL>`, where LEVEL is one of CRITICAL, LOW, GOOD, FULL
+   - with a percentage (0x1000, 0x1004): `<icon> <percentage>%`
+   - with a level only: `<icon> <LEVEL>`, where LEVEL is one of CRITICAL, LOW, GOOD, FULL
+   - with a voltage only (0x1001, 0x1F20, §5.6.3): `<icon> <volts>V`
    - a charging marker when `charging` is true
    - warning colouring when `critical_level` is true
-2. **Tooltip:** one line per device: name (from 0x0005), connection (receiver or direct), battery value, charging.
+2. **Tooltip:** one line per device: name (from 0x0005), device type, connection (receiver or direct), battery value, charging.
 3. **No devices:** a muted "no Logitech devices" item. **Startup:** a spinner until the first enumeration finishes.
 4. **Click:** forces re-enumeration. **Commands:** `Logi: Refresh`, `Logi: Show Log` (an output channel
    that logs requests and replies in the agent's log style, e.g. "-hid- … [W]: … len=…").
-5. **Freshness:** values update from battery events (§5) and connection changes (§6A). The extension does
-   not poll on a timer, because the agent's own poll interval is unresolved (O-7). **Owner decision:**
-   whether a fallback poll is wanted, and how often.
-6. **Disconnected device:** removed from the status bar on `onDisconnect`. Whether to keep showing the
-   last value greyed out is an owner decision (the agent's caching is unresolved, O-8).
+5. **Freshness (mirrors the agent, §6A.7):** values update from battery events (§5) and connection changes
+   (§6A); voltage-only devices (0x1001/0x1F20) are re-read every 60 s while connected.
+6. **Disconnected device:** leaves the status bar text; the tooltip keeps its last value as
+   "disconnected (last: …)" (the agent publishes no disconnected state, §6A.7).
+7. **Device type:** shown in the tooltip, from §4.2.1.
 
 ## 8. Packaging
 
 - `node-hid` is a native module, so one VSIX is built per target, matching R5: `win32-x64`,
-  `win32-arm64`, `darwin-x64`, `darwin-arm64`. Each contains only its own prebuilt `node-hid` binary.
+  `win32-arm64`, `darwin-x64`, `darwin-arm64`. (`vsce --ignore-other-target-folders` does not strip `node-hid`'s
+  `prebuilds/HID-<platform>-<arch>` folders, so each VSIX currently carries every prebuild; `node-hid` loads the
+  one that matches at run time.)
 - `engines.vscode`: **the technically lowest version that works** (owner decision). Determine it mechanically, not from memory:
   1. compile the extension against successively older `@types/vscode` versions; the lowest that type-checks gives the API floor;
   2. check `node-hid`'s `engines.node` against the Node version bundled with VS Code at that floor (from that release's Electron), and raise the floor if needed;
   3. set `engines.vscode` and `@types/vscode` to that floor, and record the result in this section.
+
+  **Result: `^1.59.0`.** `@types/vscode` 1.58 fails to type-check (`StatusBarItem.tooltip` accepts `MarkdownString`
+  only from 1.59); 1.59 passes. VS Code 1.59 ships Electron 13.1.7 with Node 14.16.0, which meets `node-hid`
+  (`>=10.16`) and `pkg-prebuilds` (`>=14.15.0`); `node-hid` 3 uses N-API, which Electron 13 provides. The bundle is
+  built with esbuild target `node14.16`.
 - `extensionKind: ["ui"]`, activation `onStartupFinished`.
 
 ## 9. Open items and owner decisions
@@ -1040,22 +1138,22 @@ The implementer must not resolve these by guessing. Each needs more disassembly 
 
 | Id | Item | Where it matters | Status |
 |---|---|---|---|
-| O-1 | How a `GetFeature` reply signals "feature not present" | §4.1 | needs RE |
-| O-2 | Which interfaces the agent treats as receivers (`DeviceManager::makeDevice` PID list) | §6.2 | needs RE |
-| O-3 | `maxDevices` for a receiver (`UnifyingBus +0x1050`) | §6.3, §6A.3 | needs RE |
-| O-4 | 0x1004 → `percentage`; why `arg1 == 4` suppresses publishing | §5.6.2 | needs RE |
-| O-5 | 0x1001 voltage curves (per-device XML in Logitech's device depots) | §5.6.3 | owner decided: **RE** how the agent loads them, then extract them |
-| O-6 | 0x1F20 → `Battery`; feature priority when a device has several battery features | §5.6.4, §5.6.5 | needs RE |
-| O-7 | Agent battery poll interval (if any) | §7 | needs RE, then owner decision |
-| O-8 | Battery re-read trigger after reconnect; caching across disconnects | §6A.7 | needs RE |
+| O-1 | How a `GetFeature` reply signals "feature not present" | §4.1 | **resolved**: `index == 0` means absent (§4.1) |
+| O-2 | Which interfaces the agent treats as receivers (`DeviceManager::makeDevice` PID list) | §6.2 | **resolved**: ConfigItem "Unifying" + PID table (§6.2) |
+| O-3 | `maxDevices` for a receiver (`UnifyingBus +0x1050`) | §6.3, §6A.3 | **resolved**: from the PID table (§6.2) |
+| O-4 | 0x1004 → `percentage`; why `arg1 == 4` suppresses publishing | §5.6.2 | **resolved**: `percentage = stateOfCharge`; drop rules per path (§5.6.2) |
+| O-5 | 0x1001 voltage curves (per-device XML in Logitech's device depots) | §5.6.3 | **blocked**: curves are in AES-GCM-encrypted depots with server-delivered keys (§5.6.3); voltage shown |
+| O-6 | 0x1F20 → `Battery`; feature priority when a device has several battery features | §5.6.4, §5.6.5 | **resolved**: 0x1F20 is a voltage source; no priority (§5.6.4, §5.6.5) |
+| O-7 | Agent battery poll interval (if any) | §7 | **resolved**: 60 s for 0x1001/0x1F20 only (§6A.7) |
+| O-8 | Battery re-read trigger after reconnect; caching across disconnects | §6A.7 | **resolved**: activation chain; cache only for the voltage model (§6A.7) |
 | O-9 | 0x0005 `type` → `Device.Type` mapping (device icon) | §4.2.1 | **resolved**: two tables (0x0005 type; receiver pairing kind) |
 | O-10 | Identity across transports (same device over receiver, Bluetooth, USB) | §6A.5 | partly resolved (merge loop, `{type,id}` key, `udid` check); how devio builds `id`/`udid` still needs RE. No merging until then |
-| O-11 | When the agent combines HID collections (`CombinerBus` flags) | §6A.2 | **resolved**: Centurion (Avnera audio) devices learned at run time only; the extension does not combine |
-| O-12 | `byte3 == 2` meaning in `0x40`/`0x41` notifications | §6A.3 | needs RE |
-| O-13 | macOS behaviour (only the Windows agent was analysed) | R5 | needs RE of the macOS agent |
+| O-11 | When the agent combines HID collections (`CombinerBus` flags) | §6A.2 | **resolved**: the agent combines only Centurion (Avnera audio) devices; the extension combines Windows collections of one device (§6A.2) |
+| O-12 | `byte3 == 2` meaning in `0x40`/`0x41` notifications | §6A.3 | **behaviour resolved** (§6.4); the meaning of value 2 is not named in the binary |
+| O-13 | macOS behaviour (only the Windows agent was analysed) | R5 | **resolved** (§6.5) |
 | O-14 | Field names of 0x1004 fn0/fn1 outputs and 0x1001 flag bits (the agent logs none) | §5 | **closed**: the binary has no further names (§5 intro); use neutral raw-field names and the protobuf names for the published shape |
-| O-15 | `engines.vscode` minimum version | §8 | owner decided: technically lowest, determined per §8 |
-| O-16 | Fallback polling; showing disconnected devices greyed out | §7 | owner decided: **mirror the agent** (follows O-7 and O-8) |
+| O-15 | `engines.vscode` minimum version | §8 | **resolved**: `^1.59.0` (§8) |
+| O-16 | Fallback polling; showing disconnected devices greyed out | §7 | **resolved**: 60 s voltage poll; last value kept for disconnected devices (§6A.7, §7) |
 
 ---
 

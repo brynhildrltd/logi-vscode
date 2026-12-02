@@ -1,5 +1,6 @@
 import * as vscode from 'vscode';
 import { DeviceInfo, WarningLevel, Battery } from '../battery/BatteryModel';
+import { DeviceType } from '../battery/DevioHelper';
 
 const SHORT_NAME_LENGTH = 14;
 
@@ -56,8 +57,11 @@ export class StatusBar implements vscode.Disposable {
     private static tooltip(devices: DeviceInfo[]): vscode.MarkdownString {
         const md = new vscode.MarkdownString();
         for (const d of devices) {
-            const state = !d.connected ? 'disconnected' : d.battery ? StatusBar.describe(d.battery) : 'battery unknown';
-            md.appendMarkdown(`**${escape(d.name)}** (${escape(d.connection)}): ${state}\n\n`);
+            const battery = d.battery ? StatusBar.describe(d.battery) : 'battery unknown';
+            const state = d.connected ? battery : d.battery ? `disconnected (last: ${battery})` : 'disconnected';
+            const kind =
+                d.deviceType === DeviceType.INVALID_TYPE ? '' : `${DeviceType[d.deviceType].toLowerCase().replace(/_/g, ' ')}, `;
+            md.appendMarkdown(`**${escape(d.name)}** (${kind}${escape(d.connection)}): ${state}\n\n`);
         }
         return md;
     }

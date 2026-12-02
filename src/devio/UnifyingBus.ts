@@ -90,6 +90,16 @@ export class UnifyingBus extends Device implements IHardwareBus {
         await this.send(HPP10Command.setReceiverConnectionState(1));
     }
 
+    /** Device kind from the pairing record (receivers other than Bolt): byte 11 of the reply. */
+    async pairingDeviceKind(index: number): Promise<number> {
+        return padded(await this.send(HPP10Command.readPairingInfo(index)))[11];
+    }
+
+    /** Device kind from the Bolt pairing record: byte 5 of the reply. */
+    async blePairingDeviceKind(index: number): Promise<number> {
+        return padded(await this.send(HPP10Command.bleProReadPairingInfo(index)))[5];
+    }
+
     private enableReceiverNotifications(): Promise<void> {
         return this.shortRegisterBitOperation(REGISTER_NOTIFICATIONS, [0x00, this.notificationBits, 0x00], [0, 0, 0]);
     }
@@ -181,6 +191,12 @@ export class UnifyingBus extends Device implements IHardwareBus {
         this.plugUnplugPublisher.clear();
         super.dispose();
     }
+}
+
+function padded(report: Uint8Array): Uint8Array {
+    const out = new Uint8Array(Math.max(20, report.length));
+    out.set(report);
+    return out;
 }
 
 function hex2(n: number): string {

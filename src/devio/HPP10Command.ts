@@ -4,6 +4,9 @@
  */
 export const SET_SHORT_REGISTER = 0x80;
 export const GET_SHORT_REGISTER = 0x81;
+export const GET_LONG_REGISTER = 0x83;
+
+export const REGISTER_PAIRING_INFORMATION = 0xb5;
 
 export const REGISTER_NOTIFICATIONS = 0x00;
 export const REGISTER_CONNECTION_STATE = 0x02;
@@ -28,6 +31,20 @@ export const HPP10Command = {
     /** Value 1 asks the receiver to report every paired device again with `0x41` notifications. */
     setReceiverConnectionState(value: number): Uint8Array {
         return HPP10Command.writeShortRegister(REGISTER_CONNECTION_STATE, (value << 1) & 0xff, 0, 0);
+    },
+
+    readLongRegister(register: number, p0: number): Uint8Array {
+        return Uint8Array.of(0x10, 0xff, GET_LONG_REGISTER, register, p0, 0, 0);
+    },
+
+    /** Pairing record of the device in slot `index` (receivers other than Bolt). */
+    readPairingInfo(index: number): Uint8Array {
+        return HPP10Command.readLongRegister(REGISTER_PAIRING_INFORMATION, 0x20 + index);
+    },
+
+    /** Pairing record of the device in slot `index` on a Bolt receiver. */
+    bleProReadPairingInfo(index: number): Uint8Array {
+        return HPP10Command.readLongRegister(REGISTER_PAIRING_INFORMATION, 0x51 + index);
     },
 
     parseReceiverConnectionState(resp: Uint8Array): { connectedDevices: number; remainingSlots: number } {
