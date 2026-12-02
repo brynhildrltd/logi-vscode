@@ -1092,14 +1092,14 @@ comes from an active interface.
 **The supported-devices list is Logitech's data.** Only `devices_initial.json` ships in plain text (118 models, none of them
 Lightspeed/PRO devices); the current lists (`device(s)_*.json`, magic `0x20210521`) are encrypted like the depots of §5.6.3.
 
-**Extension design.** The extension keeps rules 2–4 and the state/battery rule unchanged and replaces the list in rule 1
-with the model's own report: feature 0x0003 `pid1..pid3` are the model's product ids on each transport, the same
-`046d_<pid>` keys the list holds. Verified on hardware: PRO X 2 in a Lightspeed slot (`40a9`) reports `40a9, c09b`
-(`c09b` = its USB cable pid); PRO X TKL in a slot (`40b0`) reports `b382, 40b0, c352` (`c352` = its USB pid). Two interfaces
-belong to one model when either's pid is in the other's known model pids (an interface that has never been online knows
-only its own pid). Interfaces are offered in arrival order to the devices built so far; the first that accepts owns it.
-A merged device is connected if any interface is, and shows the most recent battery of a connected interface
-(`src/battery/DeviceGroups.ts`).
+Feature 0x0003 `pid1..pid3` are the model's product ids on each transport, the same `046d_<pid>` keys the list holds.
+Verified on hardware: PRO X 2 in a Lightspeed slot (`40a9`) reports `40a9, c09b` (`c09b` = its USB cable pid); PRO X TKL in a
+slot (`40b0`) reports `b382, 40b0, c352` (`c352` = its USB pid). They could stand in for the encrypted list in rule 1.
+
+**Extension design.** The extension does not merge interfaces: each (interface, device index) is its own entry. It lists
+only ACTIVE devices (§7), and a device that moves to another transport drops the first one, so it is not shown twice.
+Verified on hardware: plugging the cable into a G Pro Wireless in a Lightspeed slot (`4079`) reports the slot disconnected
+(`0x41`, link not established) and the USB interface (`c088`) arrives 0.4 s later.
 
 ### 6A.6 Easy-switch (host change)
 
@@ -1133,7 +1133,7 @@ For the status bar, a device that switches to another host is seen as a disconne
 
 **Extension mapping:** the status bar is the UI, so the extension reads every battery feature when a device
 connects (the equivalent of the UI's live GET) and subscribes to their events. It re-reads 0x1001/0x1F20 every
-60 s while connected. A disconnected device keeps its last value in the model; the status bar shows it as INACTIVE without a value (§7).
+60 s while connected. A disconnected device keeps its last value in the model; the status bar does not list it (§7).
 
 ## 7. Status bar behaviour
 
@@ -1159,20 +1159,24 @@ These follow the Options+ desktop UI (`logioptionsplus` Electron app, `app.asar`
 
 **Extension mapping**
 
-1. **One status bar item** (right side, priority 50), named "Logi Status". It lists every known device except virtual
-   devices and devices known to have no battery feature, in the Options+ order, two spaces apart:
+1. **One status bar item** (right side, priority 50), named "Logi Status". It lists the **connected** devices known to
+   have a battery feature (0x1000, 0x1004, 0x1001 or 0x1F20; known once the device's features have been read), except
+   virtual devices, in the Options+ order, two spaces apart. Unlike Options+, which manages devices and lists them
+   while they are off, the extension is a view of what is in use now: an inactive device is not listed, and neither is
+   one whose features could not be read (e.g. a webcam's vendor interface that accepts no HID++ write; Options+ rejects
+   such an interface at open for its mismatched report sizes, §6.1):
    - `<icon>` is the device type (§4.2.1): codicon `keyboard` for keyboards and numpads; Lucide `mouse` for mice,
      `joystick` for trackballs, `touchpad` for touchpads, `headset` for headsets, `mic` for microphones, `speaker` for
      speakers; codicon `device-desktop` otherwise. The Lucide glyphs (ISC licence) ship as a six-glyph font,
      `media/lucide.woff`, contributed as `lucide-mouse`, `lucide-joystick`, `lucide-touchpad`, `lucide-headset`, `lucide-mic`,
      `lucide-speaker` (VS Code requires icon ids of the form `component-iconname`; a one-segment id is rejected)
-   - connected, with a percentage (0x1000, 0x1004): `<icon> <percentage>%`; with a level only: `<icon> <LEVEL>`;
-     with a voltage only (0x1001, 0x1F20, §5.6.3): `<icon> <volts>V`; `$(zap)` after the value when charging
-   - not connected (INACTIVE): `<icon>` alone, no battery value
-   - background: `statusBarItem.errorBackground` if any connected, not charging device is CRITICAL (below 11 %, or
+   - with a percentage (0x1000, 0x1004): `<icon> <percentage>%`; with a level only: `<icon> <LEVEL>`;
+     with a voltage only (0x1001, 0x1F20, §5.6.3): `<icon> <volts>V`; `$(zap)` after the value when charging;
+     `<icon>` alone until the first battery value is read
+   - background: `statusBarItem.errorBackground` if any not charging device is CRITICAL (below 11 %, or
      level CRITICAL), else `statusBarItem.warningBackground` if any is LOW (11–33 %, or level LOW)
-2. **Tooltip:** plain text, one line per listed device: `<name>: <copy>`, the copy being "INACTIVE" or the Options+
-   battery copy above (a voltage-only device shows `<volts> V`).
+2. **Tooltip:** plain text, one line per listed device: `<name>: <copy>`, the copy being the Options+ battery copy
+   above (a voltage-only device shows `<volts> V`).
 3. **Startup:** nothing is shown until the first enumeration finishes (Options+ shows an empty view while loading).
 4. **No devices:** `$(plug)`, tooltip "CONNECT YOUR DEVICE(S)".
 5. **Refresh:** none by the user, as in Options+. Values update from battery events (§5) and connection changes (§6A),
@@ -1213,7 +1217,7 @@ The implementer must not resolve these by guessing. Each needs more disassembly 
 | O-7 | Agent battery poll interval (if any) | §7 | **resolved**: 60 s for 0x1001/0x1F20 only (§6A.7) |
 | O-8 | Battery re-read trigger after reconnect; caching across disconnects | §6A.7 | **resolved**: activation chain; cache only for the voltage model (§6A.7) |
 | O-9 | 0x0005 `type` → `Device.Type` mapping (device icon) | §4.2.1 | **resolved**: two tables (0x0005 type; receiver pairing kind) |
-| O-10 | Identity across transports (same device over receiver, Bluetooth, USB) | §6A.5 | **resolved** (§6A.5): Options+ merges by its support list + udid/serial; the extension uses the model pids from 0x0003 in place of the (encrypted) list |
+| O-10 | Identity across transports (same device over receiver, Bluetooth, USB) | §6A.5 | **resolved** (§6A.5): Options+ merges by its support list + udid/serial; the extension does not merge and lists only active devices, so a device on its cable shows once |
 | O-11 | When the agent combines HID collections (`CombinerBus` flags) | §6A.2 | **resolved**: the agent combines only Centurion (Avnera audio) devices; the extension combines Windows collections of one device (§6A.2) |
 | O-12 | `byte3 == 2` meaning in `0x40`/`0x41` notifications | §6A.3 | **behaviour resolved** (§6.4); the meaning of value 2 is not named in the binary |
 | O-13 | macOS behaviour (only the Windows agent was analysed) | R5 | **resolved** (§6.5) |

@@ -2,7 +2,7 @@
 
 ## 0.3.1
 
-- A device connected in two ways at once (for example a mouse charging over its cable while also paired to a receiver) is shown once, as in Options+, using the identity the device reports (feature 0x0003).
+- Only devices that are on and have a battery are listed. Inactive devices are no longer shown (unlike Options+), so a mouse plugged in to charge shows once instead of twice. Devices without a battery, such as a webcam, no longer show as a blank monitor icon.
 
 ## 0.3.0
 

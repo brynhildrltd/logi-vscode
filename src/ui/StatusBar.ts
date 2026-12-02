@@ -43,7 +43,6 @@ const enum Tier {
 
 const STRINGS = {
     connectDevices: 'CONNECT YOUR DEVICE(S)',
-    inactive: 'INACTIVE',
     charging: 'Charging',
     chargingPercentage: (n: number) => `Charging ${n}%`,
     percentage: (n: number) => `Battery level ${n}%`,
@@ -102,12 +101,15 @@ export class StatusBar implements vscode.Disposable {
     }
 
     /**
-     * Devices that are listed: every known device except virtual devices and
-     * those known to have no battery, sorted by type.
+     * Devices that are listed: connected devices known to have a battery, except virtual
+     * devices, sorted by type. Unlike Options+, an inactive device is not listed, so a
+     * device that moved to another transport (e.g. onto its cable) shows once. A device
+     * whose features could not be read (such as a webcam that rejects HID++ writes) is
+     * not listed.
      */
     private static listed(devices: DeviceInfo[]): DeviceInfo[] {
         return devices
-            .filter((d) => d.deviceType !== DeviceType.VIRTUAL_DEVICE && d.hasBattery !== false)
+            .filter((d) => d.connected && d.hasBattery === true && d.deviceType !== DeviceType.VIRTUAL_DEVICE)
             .sort((a, b) => {
                 const order = StatusBar.order(a) - StatusBar.order(b);
                 return order !== 0 ? order : a.deviceId < b.deviceId ? -1 : a.deviceId > b.deviceId ? 1 : 0;
@@ -118,10 +120,10 @@ export class StatusBar implements vscode.Disposable {
         return TYPE_ORDER.get(d.deviceType) ?? OTHER_ORDER;
     }
 
-    /** An inactive device shows only its icon: no battery, not even the last value. */
+    /** The icon, and the battery once it has been read. */
     private static segment(d: DeviceInfo): string {
         const icon = `$(${TYPE_ICONS.get(d.deviceType) ?? DEFAULT_ICON})`;
-        if (!d.connected || !d.battery) {
+        if (!d.battery) {
             return icon;
         }
         return `${icon} ${StatusBar.value(d.battery)}`;
@@ -142,9 +144,6 @@ export class StatusBar implements vscode.Disposable {
     }
 
     private static describe(d: DeviceInfo): string {
-        if (!d.connected) {
-            return STRINGS.inactive;
-        }
         const b = d.battery;
         if (!b) {
             return '';
@@ -170,7 +169,7 @@ export class StatusBar implements vscode.Disposable {
 
     private static tier(d: DeviceInfo): Tier {
         const b = d.battery;
-        if (!d.connected || !b || b.charging) {
+        if (!b || b.charging) {
             return Tier.Ok;
         }
         if (b.percentage !== undefined) {

@@ -15,10 +15,10 @@ Options+ or G HUB, and it runs alongside them.
 
 ## What it shows
 
-- One status bar item listing your Logitech devices, ordered and worded as in Logitech Options+:
+- One status bar item listing the Logitech devices that are on and have a battery, ordered and worded as in Logitech Options+:
   - a device-type icon and a percentage (`85%`), a level (`GOOD`) or a voltage (`3.91V`), depending on what the device reports;
-  - `$(zap)` while charging; a yellow background when a battery is low, red when it is critical;
-  - a device that is paired but switched off shows its icon only, and `INACTIVE` in the tooltip.
+  - `$(zap)` while charging; a yellow background when a battery is low, red when it is critical.
+- Devices that are switched off, and devices without a battery (such as a webcam), are not shown.
 - Hover for one line per device. Values update by themselves from the devices.
 - Click the item, or run **Logi: Show Log**, to open the protocol log. Set `logi.verboseLog` to log every report.
 
