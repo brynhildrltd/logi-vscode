@@ -46,18 +46,32 @@
           "fontCharacter": "E28E"
         }
       },
-      "logi-headphones": {
-        "description": "Headphones",
-        "default": {
-          "fontPath": "./media/lucide.woff",
-          "fontCharacter": "E0F1"
-        }
-      },
       "logi-headset": {
         "description": "Headset",
         "default": {
           "fontPath": "./media/lucide.woff",
           "fontCharacter": "E5BD"
+        }
+      },
+      "logi-joystick": {
+        "description": "Trackball",
+        "default": {
+          "fontPath": "./media/lucide.woff",
+          "fontCharacter": "E355"
+        }
+      },
+      "logi-touchpad": {
+        "description": "Touchpad",
+        "default": {
+          "fontPath": "./media/lucide.woff",
+          "fontCharacter": "E449"
+        }
+      },
+      "logi-speaker": {
+        "description": "Speaker",
+        "default": {
+          "fontPath": "./media/lucide.woff",
+          "fontCharacter": "E166"
         }
       }
     }

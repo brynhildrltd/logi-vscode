@@ -7,11 +7,11 @@ const TYPE_ICONS: ReadonlyMap<DeviceType, string> = new Map([
     [DeviceType.KEYBOARD, 'keyboard'],
     [DeviceType.NUMPAD, 'keyboard'],
     [DeviceType.MOUSE, 'logi-mouse'],
-    [DeviceType.TRACKBALL, 'logi-mouse'],
-    [DeviceType.TOUCHPAD, 'logi-mouse'],
+    [DeviceType.TRACKBALL, 'logi-joystick'],
+    [DeviceType.TOUCHPAD, 'logi-touchpad'],
     [DeviceType.HEADSET, 'logi-headset'],
     [DeviceType.MICROPHONE, 'logi-headset'],
-    [DeviceType.SPEAKER, 'logi-headphones'],
+    [DeviceType.SPEAKER, 'logi-speaker'],
 ]);
 const DEFAULT_ICON = 'device-desktop';
 const SPINNER = '$(sync~spin)';
