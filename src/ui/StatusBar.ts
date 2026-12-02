@@ -10,7 +10,7 @@ const TYPE_ICONS: ReadonlyMap<DeviceType, string> = new Map([
     [DeviceType.TRACKBALL, 'logi-joystick'],
     [DeviceType.TOUCHPAD, 'logi-touchpad'],
     [DeviceType.HEADSET, 'logi-headset'],
-    [DeviceType.MICROPHONE, 'logi-headset'],
+    [DeviceType.MICROPHONE, 'logi-mic'],
     [DeviceType.SPEAKER, 'logi-speaker'],
 ]);
 const DEFAULT_ICON = 'device-desktop';

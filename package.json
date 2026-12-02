@@ -73,6 +73,13 @@
           "fontPath": "./media/lucide.woff",
           "fontCharacter": "E166"
         }
+      },
+      "logi-mic": {
+        "description": "Microphone",
+        "default": {
+          "fontPath": "./media/lucide.woff",
+          "fontCharacter": "E118"
+        }
       }
     }
   },
