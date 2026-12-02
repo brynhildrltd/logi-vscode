@@ -1282,7 +1282,7 @@ These follow the Options+ desktop UI (`logioptionsplus` Electron app, `app.asar`
      neither); `…` until the first battery value.
    - Device names are escaped, so they cannot add formatting, dividers or icons.
 3. **Startup:** nothing is shown until the first enumeration finishes (Options+ shows an empty view while loading).
-4. **No battery devices:** `$(plug)`; the tooltip lists the connected devices, or says "CONNECT YOUR DEVICE(S)"
+4. **No battery devices:** the text `Logi`; the tooltip lists the connected devices, or says "CONNECT YOUR DEVICE(S)"
    when there are none.
 5. **Refresh:** none by the user, as in Options+. Values update from battery events (§5) and connection changes (§6A),
    and voltage-only devices are re-read every 60 s (§6A.7). Clicking the item opens the log (`Logi: Show Log`).

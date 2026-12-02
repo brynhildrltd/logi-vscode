@@ -62,4 +62,4 @@ project is not affiliated with or endorsed by Logitech.
 
 ## Third-party
 
-Device icons (mouse, trackball, touchpad, headset, microphone, speaker) are from [Lucide](https://lucide.dev) (ISC licence, see `media/LUCIDE-LICENSE`).
+Device, battery and wireless icons (mouse, trackball, touchpad, headset, microphone, speaker, battery, wifi) are from [Lucide](https://lucide.dev) (ISC licence, see `media/LUCIDE-LICENSE`).

@@ -44,6 +44,8 @@ const enum Tier {
 
 const STRINGS = {
     connectDevices: 'CONNECT YOUR DEVICE(S)',
+    /** The status bar text when no device with a battery is connected. */
+    noBatteryDevices: 'Logi',
     reading: '…',
 };
 
@@ -85,7 +87,7 @@ export class StatusBar implements vscode.Disposable {
         const listed = detected.filter((d) => d.hasBattery === true);
         this.item.tooltip = detected.length === 0 ? STRINGS.connectDevices : StatusBar.hover(detected);
         if (listed.length === 0) {
-            this.item.text = '$(plug)';
+            this.item.text = STRINGS.noBatteryDevices;
             this.item.backgroundColor = undefined;
             this.item.show();
             return;
