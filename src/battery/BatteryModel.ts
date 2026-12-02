@@ -41,7 +41,10 @@ export interface Battery {
 export interface DeviceInfo {
     deviceId: string;
     name: string;
-    /** Receiver name for a paired device, "direct" otherwise. */
+    /**
+     * How it is connected, as G HUB names it: `USB` for a direct device; for a paired one its
+     * receiver: `LIGHTSPEED`, `BOLT`, `UNIFYING` or `RECEIVER`.
+     */
     connection: string;
     deviceType: DeviceType;
     connected: boolean;
@@ -112,7 +115,7 @@ export class BatteryModel implements DeviceManager.ArrivalRemoval {
             info: {
                 deviceId: device.id,
                 name: hardware.product ?? `Logitech device 0x${hardware.pid.toString(16).padStart(4, '0')}`,
-                connection: bus ? bus.receiverKindName() : 'direct',
+                connection: bus ? bus.connectionName() : 'USB',
                 deviceType: bus ? DeviceType.INVALID_TYPE : usbProductType(hardware.pid),
                 connected: device.isConnected(),
             },

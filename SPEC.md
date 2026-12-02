@@ -797,7 +797,14 @@ access-controlled data; the project does not decrypt them.
 (SQLite, one JSON blob; the key Options+ uses too, §6A.7) each time the percentage changes, and older versions of the
 record stay in its write-ahead log for a while; 22 of them give this charge:
 - **Plug-in:** 3 % (the charging curve at the last voltage on battery, 3559 mV) stays for 5 minutes
-  (19:40:04 → 19:45:04); whether G HUB holds it or the mouse keeps reporting that voltage is not known.
+  (19:40:04 → 19:45:04). G HUB holds it: plugged in again at 71 % (22:12:53, 3932 mV), the mouse's voltage rose at
+  once (4108 mV a minute later, 4147 mV at four).
+- **Plug-in above the charging curve** (that 71 %; the charging curve gives 58 % at 4155 mV after the 5 minutes): the
+  saved percentage follows the curve (60 % at 4162 mV, 62 % at 4166 mV, 63 % at 4175 mV, 22:19–22:21, as the gauge),
+  but G HUB's device list kept showing 71 %; restarted, G HUB showed 60 %, the saved value. Unplugged later, where the
+  discharge curve gives 99 % at the voltage just off the charger, the list kept the percentage it showed. On screen,
+  then, the percentage does not fall while charging nor rise on battery past the one shown when the cable went in or
+  out; the estimate G HUB saves does, and a restart shows the estimate.
 - **Unplug** (20:56:56, after the time slots reached 96 %): 100 %, then the discharge curve a minute later (82 % at
   4002 mV), with no hold. On battery, 8 of 8 readings to 21:39 (82 % at 4002 mV … 73 % at 3944 mV) are the discharge
   curve interpolated and rounded (the curve is too dense to tell this from the next point rounded).
@@ -830,8 +837,12 @@ Verified: a G Pro Wireless on its cable reports `0x80`. **0x1F20 flags** (Linux)
      G HUB at all 28 samples after the plug-in hold.
    - **Monotonic** (as Options+, §6A.7): while the state stays the same, the percentage only rises while charging and only
      falls while discharging.
-   - **Plug-in** (discharging → charging): the percentage on battery stays for 5 minutes (G HUB); the voltages
-     meanwhile are logged. Unplugged, the discharge curve applies at once.
+   - **Plug-in** (discharging → charging): the percentage on battery stays for 5 minutes (G HUB); unplugged, the
+     discharge curve applies at once.
+   - **On screen** (G HUB's device list): after the state changes (plugged in or unplugged; not to or from full), the
+     percentage shown is at least (charging) or at most (on battery) the one on screen at that moment, until the
+     estimate passes it. The saved reading is the estimate, so a restart shows it (as G HUB after its restart); after
+     a restart the saved reading counts as the one on screen.
    - **Saved reading** (VS Code `globalState`, `battery/<pid>-<unit id>`, G HUB's record): written when the percentage or
      state changes. When the device reappears (reconnect, the other interface, a restart) and the reading is under
      5 minutes old, the gauge continues from it, including the time slots' clock; otherwise it starts over.
@@ -904,6 +915,8 @@ sizing follows §3.2.2.
   | `0xC548`, `0xC546` | 0 | `"Bolt receiver"` |
   | `0xC52F`, `0xC534` | 2 | (falls through to `"Other"`) |
   | any other | 1 | `"Unifying receiver"` |
+
+  The extension does not use these labels: its hover names the connection as G HUB does (`LIGHTSPEED`, §7).
 
 - **Which interfaces become a `UnifyingBus`** (`DeviceManager::makeDevice`, `0x140b11e90`):
   1. Config item 6 "Unifying" (`DeviceManager +0x53c`) must be set and arg4 must be 0 (`0x140b11ef0–0x140b11eff`).
@@ -1266,22 +1279,24 @@ These follow the Options+ desktop UI (`logioptionsplus` Electron app, `app.asar`
      level CRITICAL), else `statusBarItem.warningBackground` if any is LOW (11–33 %, or level LOW)
 2. **Tooltip:** every connected device except virtual ones, with or without a battery, in the same order, as G HUB's
    device list shows them (G HUB 2026.8 lists a mouse, a wired keyboard and an MX Brio, each with its connection and
-   whether it is charging), laid out as G HUB's list (picture, name, then `73%`, a battery icon, a bolt while charging
-   and a connection icon), with VS Code's own hover elements: per device a block of `<icon> **name**`, a line break, and
-   `<value> <battery icon> [$(zap)] <connection icon>`; a Markdown rule (the hover's divider) between blocks. No table, no
-   column headers, no HTML.
-   - Value: `73%`, `GOOD`, or `3.91V` for a voltage-only device without a power model; not Options+'s sentences
-     and not the voltage behind a percentage.
-   - Battery icon (Lucide): the level, charging or not, by the status bar's tiers (ignoring that a charging battery
-     is not flagged): `battery-warning` critical, `battery-low` low, `battery-medium` from 34 % (level GOOD), `battery-full` from 67 % (GREAT, FULL);
-     `battery` with a voltage only.
+   whether it is charging), laid out as G HUB's list (picture, name, then the connection, an icon and its name, and the
+   battery, an icon and `68%`), with VS Code's own hover elements: per device a block of `<icon> **name**`, a line
+   break, and `[$(zap)] <connection icon> <CONNECTION>`, an em space, `<battery icon> <value>`; a Markdown rule (the
+   hover's divider) between blocks. No table, no column headers, no HTML.
+   - Connection, as G HUB (a plug for USB, waves for LIGHTSPEED, its name in capitals beside it): codicon `plug` and
+     `USB` for a direct device (Lucide `usb-c-port` was tried and found less clear); Lucide `wifi` and the receiver's
+     technology behind a receiver: `LIGHTSPEED` (receiver PIDs `C539 C53A C53D C53F C541 C545 C547 C54D`, as Solaar
+     lists them), `BOLT` (the Bolt PIDs of §6.2), `UNIFYING` (`C52B`, `C532`), otherwise `RECEIVER` (Nano receivers).
+     Receivers themselves are not listed (G HUB does not list them either).
    - Charging: `$(zap)` just left of the connection icon, as G HUB shows it (not a charging battery icon, which would
      show the bolt twice).
-   - Connection icon, as G HUB (a plug for USB, waves for LIGHTSPEED): codicon `plug` for a direct device, Lucide
-     `wifi` behind a receiver (Lucide `usb-c-port` was tried and found less clear). G HUB names the connection in the icon's tooltip; a hover cannot nest one, so the
-     receiver kind is not shown. Receivers themselves are not listed (G HUB does not list them either).
-   - No battery feature, or features that could not be read: the connection icon alone (alike, as G HUB shows
-     neither); `…` until the first battery value.
+   - Battery icon (Lucide): the level, charging or not, by the status bar's tiers (ignoring that a charging battery
+     is not flagged): `battery-warning` critical, `battery-low` low, `battery-medium` from 34 % (level GOOD),
+     `battery-full` from 67 % (GREAT, FULL); `battery` with a voltage only.
+   - Value: `73%`, `GOOD`, or `3.91V` for a voltage-only device without a power model; not Options+'s sentences
+     and not the voltage behind a percentage. It is the percentage on screen (§5.6.3 mapping 3), as the status bar.
+   - No battery feature, or features that could not be read: the connection alone (alike, as G HUB shows neither);
+     `…` until the first battery value.
    - Device names are escaped, so they cannot add formatting, dividers or icons.
 3. **Startup:** nothing is shown until the first enumeration finishes (Options+ shows an empty view while loading).
 4. **No battery devices:** the text `Logi`; the tooltip lists the connected devices, or says "CONNECT YOUR DEVICE(S)"

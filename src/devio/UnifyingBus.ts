@@ -32,6 +32,11 @@ export const RECEIVER_MAX_DEVICES: ReadonlyMap<number, number> = new Map([
     [0xc54d, 2],
 ]);
 
+/** LIGHTSPEED receivers, by PID (Solaar's receiver list, `base_usb.py`). */
+const LIGHTSPEED_PIDS: ReadonlySet<number> = new Set([0xc539, 0xc53a, 0xc53d, 0xc53f, 0xc541, 0xc545, 0xc547, 0xc54d]);
+/** Unifying receivers, by PID (Solaar); the other PIDs, apart from Bolt, are Nano receivers. */
+const UNIFYING_PIDS: ReadonlySet<number> = new Set([0xc52b, 0xc532]);
+
 export enum ReceiverKind {
     Bolt = 0,
     Unifying = 1,
@@ -73,8 +78,13 @@ export class UnifyingBus extends Device implements IHardwareBus {
         }
     }
 
-    receiverKindName(): string {
-        return ['Bolt receiver', 'Unifying receiver', 'Other'][this.receiverKind()];
+    /** The connection as G HUB names it (`LIGHTSPEED`), and Solaar the receivers. */
+    connectionName(): string {
+        if (this.receiverKind() === ReceiverKind.Bolt) {
+            return 'BOLT';
+        }
+        const pid = this.hardware.pid;
+        return LIGHTSPEED_PIDS.has(pid) ? 'LIGHTSPEED' : UNIFYING_PIDS.has(pid) ? 'UNIFYING' : 'RECEIVER';
     }
 
     /** Enable notifications, then ask the receiver to announce every paired device. */

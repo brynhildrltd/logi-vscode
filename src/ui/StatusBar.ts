@@ -44,6 +44,8 @@ const enum Tier {
 
 const STRINGS = {
     connectDevices: 'CONNECT YOUR DEVICE(S)',
+    /** Between the connection and the battery in the hover (an em space, which Markdown keeps). */
+    gap: '   ',
     /** The status bar text when no device with a battery is connected. */
     noBatteryDevices: 'Logi',
     reading: '…',
@@ -128,21 +130,22 @@ export class StatusBar implements vscode.Disposable {
 
     /**
      * The hover, laid out as G HUB's device list: per device its icon and name, then a line with
-     * its battery (`73%` and a battery icon), `$(zap)` while charging, and its connection icon;
-     * dividers between devices.
+     * its connection (icon and name, `$(zap)` before it while charging) and its battery (icon and
+     * `73%`); dividers between devices.
      */
     private static hover(devices: DeviceInfo[]): vscode.MarkdownString {
         const blocks = devices.map((d) => {
-            // As G HUB: the bolt just left of the connection, a plug for a cable, waves for a receiver.
-            const charging = d.hasBattery === true && d.battery?.charging ? '$(zap)' : '';
-            const connection = d.connection === 'direct' ? '$(plug)' : '$(lucide-wifi)';
-            const details = [StatusBar.batteryDetail(d), charging, connection].filter((s) => s).join(' ');
+            // As G HUB: a plug for a cable, waves for a receiver, the bolt just left of it.
+            const charging = d.hasBattery === true && d.battery?.charging ? '$(zap) ' : '';
+            const icon = d.connection === 'USB' ? '$(plug)' : '$(lucide-wifi)';
+            const connection = `${charging}${icon} ${d.connection}`;
+            const details = [connection, StatusBar.batteryDetail(d)].filter((s) => s).join(STRINGS.gap);
             return `${StatusBar.icon(d)} **${escape(d.name)}**  \n${details}`;
         });
         return new vscode.MarkdownString(blocks.join('\n\n---\n\n'), true);
     }
 
-    /** `73% <battery icon>`; nothing without a battery, or when none is known (as G HUB). */
+    /** `<battery icon> 73%`; nothing without a battery, or when none is known (as G HUB). */
     private static batteryDetail(d: DeviceInfo): string {
         if (d.hasBattery !== true) {
             return '';
@@ -150,7 +153,7 @@ export class StatusBar implements vscode.Disposable {
         if (!d.battery) {
             return STRINGS.reading;
         }
-        return [StatusBar.valueText(d.battery), `$(${StatusBar.batteryIcon(d.battery)})`].filter((s) => s).join(' ');
+        return [`$(${StatusBar.batteryIcon(d.battery)})`, StatusBar.valueText(d.battery)].filter((s) => s).join(' ');
     }
 
     /**

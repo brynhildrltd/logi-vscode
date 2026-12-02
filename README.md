@@ -22,8 +22,8 @@ Options+ or G HUB, and it runs alongside them.
 - Devices that report only a voltage (many Logitech G mice, keyboards and headsets) are shown as a percentage, using
   the battery curve Logitech G HUB uses for that device.
 - Hover for every connected Logitech device, as in G HUB's device list, including those without a battery such as a
-  wired keyboard or a webcam: its name, then its battery (`73%` and a battery icon for the level, with a bolt while charging) and
-  how it is connected (USB or a wireless receiver). Values update by themselves from the devices.
+  wired keyboard or a webcam: its name, then how it is connected (`USB`, `LIGHTSPEED`, `BOLT`
+  or `UNIFYING`, with a bolt while charging) and its battery (`73%` and a battery icon for the level). Values update by themselves from the devices.
 - Click the item, or run **Logi: Show Log**, to open the protocol log. Set `logi.verboseLog` to log every report.
 
 Devices connected directly over USB, and devices behind a Unifying, Bolt or

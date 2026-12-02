@@ -42,7 +42,9 @@ const STABLE_WINDOW_MS = 175_000;
  * Turns one device's voltage samples into the percentage G HUB shows: the power model's
  * curves; the time slots at the end of a charge; a percentage that only rises while charging
  * and only falls while discharging, continued from the saved reading after a reconnect or a
- * restart; and, when the charger is plugged in, the percentage on battery for 5 minutes.
+ * restart; when the charger is plugged in, the percentage on battery for 5 minutes; and on screen,
+ * after the charger is plugged in or unplugged, no less (charging) or no more (on battery) than
+ * the percentage shown at that moment.
  */
 export class BatteryGauge {
     private last?: GaugeReading;
@@ -50,6 +52,16 @@ export class BatteryGauge {
     private holdUntil = 0;
     /** When the time slots' clock started (backdated when it continues from a percentage already shown). */
     private stableSince?: number;
+    /**
+     * The percentage on screen when the charger was last plugged in or unplugged: no less is shown
+     * while charging, no more on battery. G HUB 2026.8 kept 71 % in its device list while its
+     * saved estimate went 60, 62, 63 % on the cable, and unplugged, kept its last value where the
+     * discharge curve gives 99 %; restarted, it showed its estimate (60 %). So the bound is on
+     * screen only and is not saved.
+     */
+    private bound?: number;
+    /** The percentage last shown, and the state it was shown for. */
+    private shown?: { percentage: number; state: ChargeState };
     /** Recent charging samples; the first is the newest one at least STABLE_WINDOW_MS old. */
     private window: { time: number; millivolts: number }[] = [];
 
@@ -85,6 +97,8 @@ export class BatteryGauge {
         ) {
             this.stableSince = last.time - (this.model.chargeTimeOf(last.percentage) / SLOT_MINUTES_PER_MINUTE) * 60_000;
         }
+        // After a restart the saved reading is what is on screen (as G HUB, which shows its estimate).
+        this.shown ??= { percentage: last.percentage, state: last.state };
         Log.info('battery', `${this.label}: continuing from ${last.percentage}% (${last.state})`);
     }
 
@@ -102,9 +116,7 @@ export class BatteryGauge {
                 Log.info('battery', `${this.label}: now charging; keeping ${last.percentage}% for 5 minutes`);
             }
             if (now < this.holdUntil) {
-                // Logged to learn whether the device's voltage moves meanwhile (G HUB shows none).
-                Log.info('battery', `${this.label}: ${millivolts} mV charging, keeping ${last.percentage}%`);
-                return last.percentage;
+                return this.show(this.shown?.percentage ?? last.percentage, state);
             }
         }
         this.holdUntil = 0;
@@ -114,17 +126,35 @@ export class BatteryGauge {
         if (last && last.state === state) {
             value = state === 'charging' ? Math.max(value, last.percentage) : Math.min(value, last.percentage);
         }
+        const shown = this.show(value, state);
         if (!last || last.percentage !== value || last.state !== state) {
             this.last = { percentage: value, state, millivolts, time: now };
             this.save(this.last);
-            Log.info('battery', `${this.label}: ${millivolts} mV ${state} → ${value}%`);
+            const bounded = shown !== value ? `, showing ${shown}% (as when the charger was plugged in or unplugged)` : '';
+            Log.info('battery', `${this.label}: ${millivolts} mV ${state} → ${value}%${bounded}`);
         }
-        return value;
+        return shown;
+    }
+
+    /** The percentage on screen: bounded by the one shown when the state last changed (not across full). */
+    private show(value: number, state: ChargeState): number {
+        const before = this.shown;
+        if (state === 'full' || before?.state === 'full') {
+            this.bound = undefined;
+        } else if (before && before.state !== state) {
+            this.bound = before.percentage;
+        }
+        const bound = this.bound;
+        const percentage = bound === undefined ? value : state === 'charging' ? Math.max(value, bound) : Math.min(value, bound);
+        this.shown = { percentage, state };
+        return percentage;
     }
 
     private reset(): void {
         this.last = undefined;
         this.holdUntil = 0;
+        this.bound = undefined;
+        this.shown = undefined;
         this.stableSince = undefined;
         this.window = [];
     }
