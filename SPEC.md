@@ -1093,13 +1093,14 @@ For the status bar, a device that switches to another host is seen as a disconne
 
 **Extension mapping:** the status bar is the UI, so the extension reads every battery feature when a device
 connects (the equivalent of the UI's live GET) and subscribes to their events. It re-reads 0x1001/0x1F20 every
-60 s while connected. A disconnected device keeps its last value, which the tooltip shows as "disconnected (last: …)".
+60 s while connected. A disconnected device keeps its last value in the model; the status bar shows connected devices only (§7).
 
 ## 7. Status bar behaviour (product design, proposed defaults)
 
 These are product decisions, not protocol facts. The owner may change them.
 
-1. **One status bar item** (right side), named "Logi Status", one segment per device with battery data:
+1. **One status bar item** (right side, priority 50), named "Logi Status", one segment per connected device with
+   battery data (one per device name), separated by two spaces:
    - `<icon>` is the device type (§4.2.1): codicon `keyboard` for keyboards and numpads; Lucide `mouse` for mice,
      `joystick` for trackballs, `touchpad` for touchpads, `headset` for headsets, `mic` for microphones, `speaker` for
      speakers; codicon `device-desktop` otherwise. The Lucide glyphs (ISC licence) ship as a six-glyph font,
@@ -1109,15 +1110,17 @@ These are product decisions, not protocol facts. The owner may change them.
    - with a voltage only (0x1001, 0x1F20, §5.6.3): `<icon> <volts>V`
    - `$(zap)` after the value when `charging` is true
    - warning colouring when `critical_level` is true
-2. **Tooltip:** one line per device: name (from 0x0005), device type, battery value, charging. No transport.
-3. **No devices:** `$(question) no logi`. **Startup:** `$(sync~spin) logi` until the first enumeration finishes.
-4. **Click:** forces re-enumeration and a re-read; a `$(sync~spin)` follows the values until it finishes. **Commands:** `Logi: Refresh`, `Logi: Show Log` (an output channel
+2. **Tooltip:** plain text, one line per shown device: `<name>: <percentage or level>[, <volts> V][, charging][, critical]`. No transport.
+3. **No devices:** `$(question) no logi`, tooltip "No Logitech HID++ devices responding.". **Startup:** the last shown
+   segments (kept in global state) followed by `$(sync~spin)`, tooltip "Updating Logitech battery status…"; with no
+   cache, `$(sync~spin) logi`, tooltip "Looking for Logitech devices…".
+4. **Click:** forces re-enumeration and a re-read; a `$(sync~spin)` follows the values until it finishes; clicks during a refresh
+   are ignored. **Commands:** `Logi: Refresh`, `Logi: Show Log` (an output channel
    that logs requests and replies in the agent's log style, e.g. "-hid- … [W]: … len=…").
 5. **Freshness (mirrors the agent, §6A.7):** values update from battery events (§5) and connection changes
    (§6A); voltage-only devices (0x1001/0x1F20) are re-read every 60 s while connected.
-6. **Disconnected device:** leaves the status bar text; the tooltip keeps its last value as
-   "disconnected (last: …)" (the agent publishes no disconnected state, §6A.7).
-7. **Device type:** shown in the tooltip, from §4.2.1.
+6. **Disconnected device:** leaves the status bar text and tooltip. Its last value is kept in the model (the agent
+   publishes no disconnected state, §6A.7) and shows again when it reconnects.
 
 ## 8. Packaging
 

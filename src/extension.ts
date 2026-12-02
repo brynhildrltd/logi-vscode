@@ -21,13 +21,16 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     const batteryModel = new BatteryModel();
     deviceManager.arrivalRemovalPublisher.subscribe(batteryModel);
 
-    const statusBar = new StatusBar('logi-vscode.refresh');
+    const statusBar = new StatusBar('logi-vscode.refresh', context.globalState);
     batteryModel.changePublisher.subscribe({ onChange: (devices) => statusBar.update(devices) });
 
     context.subscriptions.push(
         output,
         statusBar,
         vscode.commands.registerCommand('logi-vscode.refresh', async () => {
+            if (statusBar.isRefreshing) {
+                return;
+            }
             statusBar.setRefreshing(true);
             try {
                 await hardwareBus.scan();
