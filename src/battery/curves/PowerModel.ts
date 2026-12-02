@@ -5,6 +5,19 @@ export type ChargeState = 'discharging' | 'charging' | 'full';
 type Curve = readonly (readonly [number, number])[];
 
 /**
+ * G HUB's estimate for the constant-voltage end of a charge, where the voltage no longer moves
+ * (`<charging_time_slots>`): a percentage per time since that phase began.
+ */
+export interface ChargeTimeSlots {
+    /** The phase can begin once the voltage is at least this… */
+    readonly detectionMillivolts: number;
+    /** …and has stopped rising by this much (`stable_state_minimum_voltage_change`). */
+    readonly minimumChangeMillivolts: number;
+    /** [minutes, percent] by ascending time. */
+    readonly slots: readonly (readonly [number, number])[];
+}
+
+/**
  * A G HUB battery power model (`battery.xml` in a device depot): a discharge curve and, for
  * most devices, a charging curve, both turning a voltage into a state of charge.
  *
@@ -19,6 +32,7 @@ export class PowerModel {
         readonly pid: number,
         private readonly discharge: Curve,
         private readonly charging: Curve | undefined,
+        readonly timeSlots: ChargeTimeSlots | undefined,
     ) {}
 
     /** The model in `xml`, or undefined when it has no usable discharge curve. */
@@ -29,22 +43,41 @@ export class PowerModel {
         if (!pid || !discharge) {
             return undefined;
         }
-        return new PowerModel(parseInt(pid[1], 16), discharge, PowerModel.chargingCurve(text));
+        return new PowerModel(parseInt(pid[1], 16), discharge, PowerModel.chargingCurve(text), PowerModel.chargeTimeSlots(text));
     }
 
     /**
-     * The state of charge for a voltage sample, as a whole percent. As in Options+, a full battery
-     * is 100 and anything else at most 99. While charging, undefined if the model has no charging curve.
+     * The state of charge for a voltage, in percent: while discharging, the discharge curve
+     * interpolated and rounded; while charging, the charging curve's first point at or above the
+     * voltage, as G HUB does (undefined without a charging curve).
      */
-    percentage(millivolts: number, state: ChargeState): number | undefined {
-        if (state === 'full') {
-            return 100;
+    level(millivolts: number, state: 'discharging' | 'charging'): number | undefined {
+        const volts = millivolts / 1000;
+        if (state === 'charging') {
+            return this.charging ? stepUp(this.charging, volts) : undefined;
         }
-        const curve = state === 'charging' ? this.charging : this.discharge;
-        if (!curve) {
-            return undefined;
+        return Math.max(0, Math.round(interpolate(this.discharge, volts)));
+    }
+
+    /**
+     * The time slots' percentage `minutes` into the constant-voltage phase: the last slot whose
+     * time has passed (a slot is reached after its time, not at it, as G HUB does); undefined
+     * before the first slot.
+     */
+    chargeTimeLevel(minutes: number): number | undefined {
+        let level: number | undefined;
+        for (const [m, p] of this.timeSlots?.slots ?? []) {
+            if (m < minutes) {
+                level = p;
+            }
         }
-        return Math.min(99, Math.max(0, Math.round(lookup(curve, millivolts / 1000))));
+        return level;
+    }
+
+    /** The time into the constant-voltage phase at which the time slots reach `percent`. */
+    chargeTimeOf(percent: number): number {
+        const slots = this.timeSlots?.slots ?? [];
+        return (slots.find(([, p]) => p >= percent) ?? slots[slots.length - 1])?.[0] ?? 0;
     }
 
     private static dischargeCurve(text: string): Curve | undefined {
@@ -73,6 +106,26 @@ export class PowerModel {
         // While charging the voltage stops rising (constant voltage); the first, lowest
         // percentage at a voltage keeps the reading from running ahead of the charge.
         return curve(rows(body, 2).map(([v, p]) => [v, p]), 'first');
+    }
+
+    private static chargeTimeSlots(text: string): ChargeTimeSlots | undefined {
+        const s = section(text, 'charging_time_slots');
+        if (!s) {
+            return undefined;
+        }
+        const attr = (name: string): number | undefined => {
+            const m = new RegExp(`\\b${name}="([0-9.]+)"`).exec(s.attrs);
+            return m ? parseFloat(m[1]) : undefined;
+        };
+        const detectionMillivolts = attr('stable_state_detection_voltage');
+        const minimumChangeMillivolts = attr('stable_state_minimum_voltage_change');
+        const slots = rows(s.body, 2)
+            .map(([m, p]) => [m, p] as const)
+            .sort((a, b) => a[0] - b[0]);
+        if (detectionMillivolts === undefined || minimumChangeMillivolts === undefined || slots.length === 0) {
+            return undefined;
+        }
+        return { detectionMillivolts, minimumChangeMillivolts, slots };
     }
 }
 
@@ -112,7 +165,7 @@ function curve(points: [number, number][], duplicates: 'mean' | 'first'): Curve 
 }
 
 /** Linear interpolation, clamped to the ends of the curve. */
-function lookup(c: Curve, volts: number): number {
+function interpolate(c: Curve, volts: number): number {
     if (volts <= c[0][0]) {
         return c[0][1];
     }
@@ -124,4 +177,9 @@ function lookup(c: Curve, volts: number): number {
         }
     }
     return c[c.length - 1][1];
+}
+
+/** The percentage of the first point at or above `volts`; above the curve, its last point's. */
+function stepUp(c: Curve, volts: number): number {
+    return (c.find(([v]) => v >= volts - 1e-9) ?? c[c.length - 1])[1];
 }

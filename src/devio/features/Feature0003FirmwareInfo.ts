@@ -32,10 +32,4 @@ export class Feature0003FirmwareInfo extends Feature {
             capabilities: r[14],
         };
     }
-
-    /** The model's product id on each transport (receiver slot, USB, Bluetooth), zeros left out. */
-    async getModelPids(): Promise<number[]> {
-        const info = await this.getDeviceInfo();
-        return [info.pid1, info.pid2, info.pid3].filter((p) => p !== 0);
-    }
 }

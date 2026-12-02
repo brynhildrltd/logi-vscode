@@ -155,6 +155,7 @@ src/
       Feature.ts                  IIFeature + Feature (sendFeatureCommand, version) (§3.1)
       Feature0000Root.ts          (§4)
       Feature0001FeatureSet.ts    (§4)
+      Feature0003FirmwareInfo.ts  model product ids and unit id (§5.6.3, §6A.5)
       Feature0005DeviceNameType.ts (§4)
       Feature1004UnifiedBattery.ts (§5.1)
       Feature1000BatteryUnifiedLevelStatus.ts (§5.2)
@@ -165,6 +166,11 @@ src/
   battery/
     BatteryModel.ts               mirrors the agent's mapping of feature data → published Battery (§5.6);
                                   the published shape follows logi.protocol.wireless.Battery (§2.5)
+    curves/                       not a mirror: G HUB power models for voltage-only devices (§5.6.3)
+      Depot.ts                    G HUB update pipeline: HTTPS, depot container
+      CurveCatalog.ts             finds a device's model: local G HUB, cache, pipeline
+      PowerModel.ts               battery.xml: curves and charge time slots
+      BatteryGauge.ts             voltage samples → the percentage G HUB shows
 ```
 
 ### 2.4 Scope of the mirror
@@ -781,8 +787,22 @@ access-controlled data; the project does not decrypt them.
     `hidpp20_map_battery_capacity` (mean difference 0.9 mV). `format="direct"` (G735): `volts, percent`.
   - `<charging format="default">`: `volts, percent`; the voltage stops rising at the constant-voltage phase (G Pro
     Wireless: 4.200 V from 68 % to 99 %). `format="charging_topping"`: an `<ascending>` section in that form and a
-    `<descending>` constant-voltage section. `<charging_time_slots>` and its attributes drive G HUB's time-based estimate.
+    `<descending>` constant-voltage section.
+  - `<charging_time_slots stable_state_detection_voltage stable_state_minimum_voltage_change gap_fill_speed>` (G Pro
+    Wireless: 4100, 3, 0.835): rows `minutes, percent` (1 → 66 … 88 → 99) for the constant-voltage phase.
   - Some models (PRO X Wireless mouse, G303 Wireless) have only `<capacity>` and power blocks, no curve.
+
+**What G HUB shows** (G HUB 2026.8, G Pro Wireless charged from 2 % on its cable, 2026-12-02). G HUB saves
+`battery/<device>/percentage = {isCharging, millivolts, percentage, time}` in `%LOCALAPPDATA%\LGHUB\settings.db`
+(SQLite, one JSON blob; the key Options+ uses too, §6A.7) each time the percentage changes, and older versions of the
+record stay in its write-ahead log for a while; 22 of them give this charge:
+- **Plug-in:** the saved 2–3 % stays for 5 minutes (19:40:04 → 19:45:04) though the voltage rises at once.
+- **Charging curve:** 13 of 13 readings (3968 → 17 % … 4200 → 68 %) are the percentage of the first curve point at
+  or above the voltage, without interpolation (interpolating is 1–2 % low); Options+'s lookup is the same (above).
+- **Constant-voltage phase:** at 4.205 V the percentage keeps rising, 68 → 80 % in 15 minutes, as the time slots at
+  two table minutes per minute from about 20:01:04 (a slot counting once its time has passed); a 1× or 1.5× clock fits
+  none of the 7 readings. The phase began ~4 minutes after the voltage reached 4.200 V; the rule is not known
+  (no voltages were logged between 19:57 and 20:03). `gap_fill_speed` had no visible effect.
 
 **0x1001 flags** (byte 2; names from Linux `hidpp20_battery_map_status_voltage` and Solaar, which agree): bit 7 external
 power; with it, bits 0–2: 0 charging, 1 full, 2 not charging; bit 3 fast charge, bit 4 slow charge, bit 5 critical.
@@ -792,12 +812,26 @@ Verified: a G Pro Wireless on its cable reports `0x80`. **0x1F20 flags** (Linux)
 **Extension mapping:**
 1. **State:** 0x1001: charging when bit 7 and `low3 == 0`; full when bit 7 and `low3 == 1`; otherwise discharging.
    0x1F20: charging at `0x03`, full at `0x07`, otherwise discharging. `charging` is published only for charging.
-2. **Percentage** (`src/battery/curves/PowerModel.ts`): full → 100 (as Options+). Otherwise the device's power model:
-   discharging → the discharge curve; charging → the charging curve (`<ascending>` for `charging_topping`), or none.
-   Points are merged per voltage (discharge: the mean; charging: the first, lowest percentage), made non-decreasing,
-   and interpolated linearly; the result is rounded and capped at 99 (as Options+). Without a model, no percentage:
-   the voltage is shown.
-3. **Model lookup** (`src/battery/curves/CurveCatalog.ts`), once per device that has 0x1001 or 0x1F20, by the
+2. **Curves** (`src/battery/curves/PowerModel.ts`): discharging → the discharge curve, interpolated linearly and
+   rounded (G HUB's discharge lookup is not yet compared); charging → the charging curve (`<ascending>` for
+   `charging_topping`), the percentage of the first point at or above the voltage, as G HUB; no charging curve → none.
+   Points are merged per voltage (discharge: the mean; charging: the first, lowest percentage) and made non-decreasing.
+3. **Percentage** (`src/battery/curves/BatteryGauge.ts`, one per physical device, keyed by 0x0003 model pid and unit id
+   so that the receiver and cable interfaces share it):
+   - full → 100 (as Options+); otherwise the curve's value, at most 99 (as Options+).
+   - **Time slots**, while charging when the model has them: the phase begins once the voltage is at least the detection
+     voltage and has risen less than the minimum change over the last ~3 minutes (a guess: it reproduces the ~4-minute
+     wait above if the voltage crept from 4.200 to 4.205 V). From then the percentage is at least the slot whose time
+     has passed, at two table minutes per minute. Replaying the charge above with that voltage path, the gauge equals
+     G HUB at all 28 samples after the plug-in hold.
+   - **Monotonic** (as Options+, §6A.7): while the state stays the same, the percentage only rises while charging and only
+     falls while discharging.
+   - **State change** (charging ↔ discharging): the previous percentage stays for 5 minutes (G HUB's plug-in).
+   - **Saved reading** (VS Code `globalState`, `battery/<pid>-<unit id>`, G HUB's record): written when the percentage or
+     state changes. When the device reappears (reconnect, the other interface, a restart) and the reading is under
+     5 minutes old, the gauge continues from it, including the time slots' clock; otherwise it starts over.
+   - Without a model, no percentage: the voltage is shown.
+4. **Model lookup** (`src/battery/curves/CurveCatalog.ts`), once per device that has 0x1001 or 0x1F20, by the
    interface's pid and the model's pids on every transport (0x0003 `pid1..pid3`, §6A.5; a G Pro Wireless on its
    cable reports `4079, c088`). Sources in order: G HUB's installed depots (`%ProgramData%\LGHUB\depots\<build>\<depot>\`);
    the extension's cache (global storage `ghub/catalog.json` and `ghub/depots/<uuid>/<depot>/<file>`, mirroring the
@@ -1169,8 +1203,8 @@ For the status bar, a device that switches to another host is seen as a disconne
   `battery/%s/percentage` (`0x140ed4de1`, written by `0x140ed5f30`). On the first sample after start
   (`0x140ed62b0`) the cached percentage is used if not charging and the voltage is within the model threshold;
   a cache older than 300 s is dropped (`0x140ed6589`); afterwards the percentage only rises while charging and
-  only falls while discharging (`0x140ed65f4`). It applies to the voltage model's percentage; the extension computes
-  that percentage from G HUB's power model (§5.6.3) without this cache or smoothing.
+  only falls while discharging (`0x140ed65f4`). It applies to the voltage model's percentage; the extension keeps
+  the same record and rules for its G HUB power model percentage (§5.6.3, mapping 3).
 - **Disconnected devices:** no "disconnected" battery state is published anywhere; deactivation only
   unsubscribes (`0x141098cd0`, `0x140ed7049`). The last published value stays.
 

@@ -8,6 +8,7 @@ import { BatteryModel } from './battery/BatteryModel';
 import { StatusBar } from './ui/StatusBar';
 import { CurveCatalog } from './battery/curves/CurveCatalog';
 import { closeConnections } from './battery/curves/Depot';
+import { GaugeReading, ReadingStore } from './battery/curves/BatteryGauge';
 
 const SCAN_INTERVAL_MS = 3000;
 
@@ -26,7 +27,12 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
         localDepots:
             process.platform === 'win32' ? path.join(process.env.ProgramData ?? 'C:\\ProgramData', 'LGHUB', 'depots') : undefined,
     });
-    const batteryModel = new BatteryModel(curves);
+    // Each voltage-only device's last percentage, kept like G HUB keeps it (§5.6.3).
+    const readings: ReadingStore = {
+        get: (key) => context.globalState.get<GaugeReading>(`battery/${key}`),
+        set: (key, reading) => void context.globalState.update(`battery/${key}`, reading),
+    };
+    const batteryModel = new BatteryModel(curves, readings);
     deviceManager.arrivalRemovalPublisher.subscribe(batteryModel);
 
     const statusBar = new StatusBar('logi-vscode.showLog');

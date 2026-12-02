@@ -2,7 +2,7 @@
 
 ## 0.3.1
 
-- Voltage-only devices (0x1001, 0x1F20) show a percentage, from the battery curve G HUB uses for the device: read from a local G HUB installation, or downloaded from G HUB's update server once per G HUB release and cached (setting `logi.downloadBatteryCurves`). Devices without their own curve use the G Pro Wireless one.
+- Voltage-only devices (0x1001, 0x1F20) show a percentage, from the battery curve G HUB uses for the device: read from a local G HUB installation, or downloaded from G HUB's update server once per G HUB release and cached (setting `logi.downloadBatteryCurves`). Devices without their own curve use the G Pro Wireless one. As in G HUB: near the end of a charge, where the voltage stops rising, the percentage follows G HUB's charging timer; the percentage only rises while charging and only falls while discharging; after the charger is plugged in or out the previous percentage stays for 5 minutes; and the last percentage carries over a reconnect or a VS Code restart.
 - Fix: voltage-only devices showed no `$(zap)` while charging.
 - Only devices that are on and have a battery are listed. Inactive devices are no longer shown (unlike Options+), so a mouse plugged in to charge shows once instead of twice. Devices without a battery, such as a webcam, no longer show as a blank monitor icon.
 

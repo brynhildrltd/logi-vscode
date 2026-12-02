@@ -14,7 +14,8 @@ import { Feature1F20ADCMeasurement, ADCMeasurement } from '../devio/features/Fea
 import { Feature0003FirmwareInfo } from '../devio/features/Feature0003FirmwareInfo';
 import { DeviceType, devType } from './DevioHelper';
 import { CurveCatalog } from './curves/CurveCatalog';
-import { ChargeState, PowerModel } from './curves/PowerModel';
+import { ChargeState } from './curves/PowerModel';
+import { BatteryGauge, ReadingStore } from './curves/BatteryGauge';
 
 /** Battery warning levels; the values are percentages. */
 export enum WarningLevel {
@@ -62,10 +63,10 @@ interface Entry {
     features: Feature[];
     pollTimer: Timer;
     refreshing?: Promise<void>;
-    /** The last 0x1001/0x1F20 sample, kept to recompute the percentage when a power model arrives. */
-    voltage?: { millivolts: number; state: ChargeState };
-    /** The G HUB power model that turns the voltage into a percentage, once found. */
-    powerModel?: PowerModel;
+    /** The last 0x1001/0x1F20 sample and its percentage, if any (fed to the gauge when it arrives). */
+    voltage?: { millivolts: number; state: ChargeState; percentage?: number };
+    /** Turns the voltage into a percentage with the device's G HUB power model, once found. */
+    gauge?: BatteryGauge;
     curveRequested?: boolean;
 }
 
@@ -83,9 +84,17 @@ export class BatteryModel implements DeviceManager.ArrivalRemoval {
     readonly changePublisher = new Publisher<BatteryModel.Change>();
     private readonly entries = new Map<Device, Entry>();
     private readonly buses = new Map<string, UnifyingBus>();
+    /** One gauge per physical device, shared by its interfaces (receiver and cable). */
+    private readonly gauges = new Map<string, BatteryGauge>();
 
-    /** `curves` turns voltages into percentages; without it voltage-only devices show volts. */
-    constructor(private readonly curves?: CurveCatalog) {}
+    /**
+     * `curves` turns voltages into percentages; without it voltage-only devices show volts.
+     * `readings` keeps each device's last percentage across sessions, as G HUB does.
+     */
+    constructor(
+        private readonly curves?: CurveCatalog,
+        private readonly readings?: ReadingStore,
+    ) {}
 
     snapshot(): DeviceInfo[] {
         return [...this.entries.values()].map((e) => e.info);
@@ -116,6 +125,7 @@ export class BatteryModel implements DeviceManager.ArrivalRemoval {
         device.connectPublisher.subscribe({
             onConnect: () => {
                 entry.info.connected = true;
+                entry.gauge?.resume(Date.now());
                 this.refresh(entry);
             },
             onDisconnect: () => {
@@ -241,21 +251,41 @@ export class BatteryModel implements DeviceManager.ArrivalRemoval {
         const device = entry.device;
         void (async () => {
             const pids = [device.hardware.pid];
+            // The physical device: its model and unit id are the same on every interface.
+            let key = device.id;
             try {
                 const firmware = await device.getFeature(Feature0003FirmwareInfo);
-                pids.push(...((await firmware?.getModelPids()) ?? []));
+                if (firmware) {
+                    const info = await firmware.getDeviceInfo();
+                    const modelPids = [info.pid1, info.pid2, info.pid3].filter((p) => p !== 0);
+                    pids.push(...modelPids);
+                    if (info.unitId !== 0) {
+                        key = `${hex4(modelPids[0] ?? device.hardware.pid)}-${info.unitId.toString(16).padStart(8, '0')}`;
+                    }
+                }
             } catch (e) {
                 Log.debug('curves', `${device.id}: model product ids unavailable: ${errorText(e)}`);
             }
             const model = await curves.find(pids);
-            const hexPids = [...new Set(pids)].map((p) => p.toString(16).padStart(4, '0')).join(', ');
-            Log.info('curves', `${device.id} (${hexPids}): ${model ? `power model 0x${model.pid.toString(16).padStart(4, '0')}` : 'no power model, showing volts'}`);
-            if (model) {
-                entry.powerModel = model;
-                if (entry.voltage) {
-                    entry.info.battery = this.voltageBattery(entry);
-                    this.changed();
-                }
+            const hexPids = [...new Set(pids)].map(hex4).join(', ');
+            Log.info('curves', `${device.id} (${hexPids}): ${model ? `power model 0x${hex4(model.pid)}` : 'no power model, showing volts'}`);
+            if (!model) {
+                return;
+            }
+            const now = Date.now();
+            let gauge = this.gauges.get(key);
+            if (gauge) {
+                gauge.resume(now);
+            } else {
+                gauge = new BatteryGauge(model, entry.info.name, this.readings?.get(key), (r) => this.readings?.set(key, r), now);
+                this.gauges.set(key, gauge);
+            }
+            entry.gauge = gauge;
+            const v = entry.voltage;
+            if (v) {
+                v.percentage = gauge.sample(v.millivolts, v.state, now);
+                entry.info.battery = this.voltageBattery(entry);
+                this.changed();
             }
         })().catch((e) => {
             entry.curveRequested = false;
@@ -306,8 +336,7 @@ export class BatteryModel implements DeviceManager.ArrivalRemoval {
         // Bit 7: external power; then bits 0-2: 0 charging, 1 full, 2 not charging (Linux, Solaar;
         // Options+ forces 100 % on low3 == 1). Seen on a G Pro Wireless on its cable: 0x80.
         const state: ChargeState = !i.flagBit7 ? 'discharging' : i.flagLow3 === 0 ? 'charging' : i.flagLow3 === 1 ? 'full' : 'discharging';
-        entry.voltage = { millivolts: i.millivolts, state };
-        entry.info.battery = this.voltageBattery(entry);
+        this.onVoltage(entry, i.millivolts, state);
     }
 
     /** 0x1F20: the measurement is a voltage in millivolts, handled like 0x1001. */
@@ -315,17 +344,22 @@ export class BatteryModel implements DeviceManager.ArrivalRemoval {
         // Flags: 0x01 discharging, 0x03 charging, 0x07 full, 0x0F unknown (Linux).
         const flags = (m.bit0 ? 1 : 0) | (m.bit1 ? 2 : 0) | (m.bit2 ? 4 : 0) | (m.bit3 ? 8 : 0);
         const state: ChargeState = flags === 0x03 ? 'charging' : flags === 0x07 ? 'full' : 'discharging';
-        entry.voltage = { millivolts: m.measurement, state };
+        this.onVoltage(entry, m.measurement, state);
+    }
+
+    private onVoltage(entry: Entry, millivolts: number, state: ChargeState): void {
+        Log.debug('battery', `${entry.device.id}: ${millivolts} mV ${state}`);
+        entry.voltage = { millivolts, state, percentage: entry.gauge?.sample(millivolts, state, Date.now()) };
         entry.info.battery = this.voltageBattery(entry);
     }
 
-    /** A voltage sample as a `Battery`: the power model's percentage when there is one (100 when full). */
+    /** A voltage sample as a `Battery`: the gauge's percentage when there is one (100 when full). */
     private voltageBattery(entry: Entry): Battery | undefined {
         const v = entry.voltage;
         if (!v) {
             return undefined;
         }
-        const percentage = v.state === 'full' ? 100 : entry.powerModel?.percentage(v.millivolts, v.state);
+        const percentage = v.percentage ?? (v.state === 'full' ? 100 : undefined);
         return {
             deviceId: entry.info.deviceId,
             percentage,
@@ -345,4 +379,8 @@ export class BatteryModel implements DeviceManager.ArrivalRemoval {
         const devices = this.snapshot();
         this.changePublisher.publish((s) => s.onChange?.(devices));
     }
+}
+
+function hex4(pid: number): string {
+    return pid.toString(16).padStart(4, '0');
 }
