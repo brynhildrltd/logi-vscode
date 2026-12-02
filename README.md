@@ -1,6 +1,14 @@
 # Logi for VS Code
 
+[![Marketplace](https://img.shields.io/visual-studio-marketplace/v/brynhildr.logi-vscode?label=Marketplace)](https://marketplace.visualstudio.com/items?itemName=brynhildr.logi-vscode)
+[![Installs](https://img.shields.io/visual-studio-marketplace/i/brynhildr.logi-vscode)](https://marketplace.visualstudio.com/items?itemName=brynhildr.logi-vscode)
+[![Rating](https://img.shields.io/visual-studio-marketplace/r/brynhildr.logi-vscode)](https://marketplace.visualstudio.com/items?itemName=brynhildr.logi-vscode&ssr=false#review-details)
+[![CI](https://github.com/brynhildrltd/logi-vscode/actions/workflows/ci.yml/badge.svg)](https://github.com/brynhildrltd/logi-vscode/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/github/license/brynhildrltd/logi-vscode)](LICENSE)
+
 Shows the battery of your Logitech devices in the VS Code status bar.
+
+![Logi status bar item with its tooltip](media/screenshot.png)
 
 The extension talks HID++ directly to the hardware. It does not need Logi
 Options+ or G HUB, and it runs alongside them.
