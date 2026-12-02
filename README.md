@@ -34,3 +34,10 @@ Press F5 in VS Code to start an Extension Development Host.
 
 - `SPEC.md` is the specification the implementation follows.
 - `src/devio/README.md` explains how the code is organised.
+
+## License
+
+MIT. See [LICENSE](LICENSE).
+
+Logitech, Logi, Unifying, Bolt and Lightspeed are trademarks of Logitech. This
+project is not affiliated with or endorsed by Logitech.

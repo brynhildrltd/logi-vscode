@@ -3,6 +3,7 @@
   "displayName": "Logi",
   "description": "Logitech device battery in the status bar",
   "publisher": "brynhildr",
+  "license": "MIT",
   "version": "0.1.0",
   "engines": {
     "vscode": "^1.146.0"
