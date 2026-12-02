@@ -43,42 +43,42 @@
         "description": "Mouse",
         "default": {
           "fontPath": "./media/lucide.woff",
-          "fontCharacter": "E28E"
+          "fontCharacter": "\\E28E"
         }
       },
       "logi-headset": {
         "description": "Headset",
         "default": {
           "fontPath": "./media/lucide.woff",
-          "fontCharacter": "E5BD"
+          "fontCharacter": "\\E5BD"
         }
       },
       "logi-joystick": {
         "description": "Trackball",
         "default": {
           "fontPath": "./media/lucide.woff",
-          "fontCharacter": "E355"
+          "fontCharacter": "\\E355"
         }
       },
       "logi-touchpad": {
         "description": "Touchpad",
         "default": {
           "fontPath": "./media/lucide.woff",
-          "fontCharacter": "E449"
+          "fontCharacter": "\\E449"
         }
       },
       "logi-speaker": {
         "description": "Speaker",
         "default": {
           "fontPath": "./media/lucide.woff",
-          "fontCharacter": "E166"
+          "fontCharacter": "\\E166"
         }
       },
       "logi-mic": {
         "description": "Microphone",
         "default": {
           "fontPath": "./media/lucide.woff",
-          "fontCharacter": "E118"
+          "fontCharacter": "\\E118"
         }
       }
     }
