@@ -81,6 +81,55 @@
           "fontPath": "./media/lucide.woff",
           "fontCharacter": "\\E118"
         }
+      },
+      "lucide-wifi": {
+        "description": "Receiver connection",
+        "default": {
+          "fontPath": "./media/lucide.woff",
+          "fontCharacter": "\\E1AE"
+        }
+      },
+      "lucide-battery": {
+        "description": "Battery",
+        "default": {
+          "fontPath": "./media/lucide.woff",
+          "fontCharacter": "\\E053"
+        }
+      },
+      "lucide-battery-low": {
+        "description": "Battery low",
+        "default": {
+          "fontPath": "./media/lucide.woff",
+          "fontCharacter": "\\E056"
+        }
+      },
+      "lucide-battery-medium": {
+        "description": "Battery medium",
+        "default": {
+          "fontPath": "./media/lucide.woff",
+          "fontCharacter": "\\E057"
+        }
+      },
+      "lucide-battery-full": {
+        "description": "Battery full",
+        "default": {
+          "fontPath": "./media/lucide.woff",
+          "fontCharacter": "\\E055"
+        }
+      },
+      "lucide-battery-warning": {
+        "description": "Battery critical",
+        "default": {
+          "fontPath": "./media/lucide.woff",
+          "fontCharacter": "\\E3AC"
+        }
+      },
+      "lucide-battery-charging": {
+        "description": "Battery charging",
+        "default": {
+          "fontPath": "./media/lucide.woff",
+          "fontCharacter": "\\E054"
+        }
       }
     }
   },

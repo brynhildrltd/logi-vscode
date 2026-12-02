@@ -1251,10 +1251,13 @@ These follow the Options+ desktop UI (`logioptionsplus` Electron app, `app.asar`
      `joystick` for trackballs, `touchpad` for touchpads, `headset` for headsets, `mic` for microphones, `speaker` for
      speakers; codicon `device-camera` for cameras; codicon `circuit-board` otherwise. A directly connected device
      whose type is not read yet, or cannot be, is a camera if its USB product id is 0x0800–0x09ff (Logitech's video
-     devices: C920 `082d`, Brio `085e`, MX Brio `0944`). The Lucide glyphs (ISC licence) ship as a six-glyph font,
+     devices: C920 `082d`, Brio `085e`, MX Brio `0944`). The Lucide glyphs (ISC licence) ship as a thirteen-glyph font,
      `media/lucide.woff` (each glyph's `hmtx` left side bearing set to its outline's `xMin`: generated as 0, it drew every
-     glyph flush left, with the margin on the right), contributed as `lucide-mouse`, `lucide-joystick`, `lucide-touchpad`, `lucide-headset`, `lucide-mic`,
-     `lucide-speaker` (VS Code requires icon ids of the form `component-iconname`; a one-segment id is rejected)
+     glyph flush left, with the margin on the right), contributed as `lucide-mouse`, `lucide-joystick`, `lucide-touchpad`,
+     `lucide-headset`, `lucide-mic`, `lucide-speaker`, and for the tooltip `lucide-wifi`,
+     `lucide-battery`, `-low`, `-medium`, `-full`, `-warning`, `-charging` (copied from lucide-static 1.86.0's
+     `lucide.ttf` at its code points; that font stores every glyph box as 0..max, so boxes and side bearings come
+     from the outlines) (VS Code requires icon ids of the form `component-iconname`; a one-segment id is rejected)
    - with a percentage (0x1000, 0x1004): `<icon> <percentage>%`; with a level only: `<icon> <LEVEL>`;
      with a voltage only (0x1001, 0x1F20, §5.6.3): `<icon> <percentage>%` from the device's power model, or
      `<icon> <volts>V` without one; `$(zap)` after the value when charging;
@@ -1263,16 +1266,21 @@ These follow the Options+ desktop UI (`logioptionsplus` Electron app, `app.asar`
      level CRITICAL), else `statusBarItem.warningBackground` if any is LOW (11–33 %, or level LOW)
 2. **Tooltip:** every connected device except virtual ones, with or without a battery, in the same order, as G HUB's
    device list shows them (G HUB 2026.8 lists a mouse, a wired keyboard and an MX Brio, each with its connection and
-   whether it is charging). A Markdown table with theme icons, one row per device: `<icon>`, **name**, connection,
-   battery.
-   - Connection: an icon, as G HUB (a plug for USB, waves for LIGHTSPEED): codicon `plug` for a direct device,
-     `radio-tower` for one behind a receiver. G HUB names the connection in the icon's tooltip; a hover cannot nest
-     one, so the receiver kind is not shown. Receivers themselves are not rows (G HUB does not list them either).
-   - Battery: the status bar's value (`73%`, `GOOD`, `3.91V` for a voltage-only device without a power model, with
-     `$(zap)` when charging), not Options+'s sentences, which would repeat the column header, and not the voltage
-     behind a percentage. `—` when the device has no battery feature or its features could not be read (alike, as
-     G HUB shows neither), `…` until the first value.
-   - Device names are escaped, so they cannot add formatting, cells or icons.
+   whether it is charging), laid out as G HUB's list (picture, name, then `73%`, a battery icon and a connection
+   icon), with VS Code's own hover elements: per device a block of `<icon> **name**`, a line break, and
+   `<value> <battery icon> <connection icon>`; a Markdown rule (the hover's divider) between blocks. No table, no
+   column headers, no HTML.
+   - Value: `73%`, `GOOD`, or `3.91V` for a voltage-only device without a power model; not Options+'s sentences
+     and not the voltage behind a percentage.
+   - Battery icon (Lucide): `battery-charging` while charging; else by the status bar's tiers: `battery-warning`
+     critical, `battery-low` low, `battery-medium` from 34 % (level GOOD), `battery-full` from 67 % (GREAT, FULL);
+     `battery` with a voltage only.
+   - Connection icon, as G HUB (a plug for USB, waves for LIGHTSPEED): codicon `plug` for a direct device, Lucide
+     `wifi` behind a receiver (Lucide `usb-c-port` was tried and found less clear). G HUB names the connection in the icon's tooltip; a hover cannot nest one, so the
+     receiver kind is not shown. Receivers themselves are not listed (G HUB does not list them either).
+   - No battery feature, or features that could not be read: the connection icon alone (alike, as G HUB shows
+     neither); `…` until the first battery value.
+   - Device names are escaped, so they cannot add formatting, dividers or icons.
 3. **Startup:** nothing is shown until the first enumeration finishes (Options+ shows an empty view while loading).
 4. **No battery devices:** `$(plug)`; the tooltip lists the connected devices, or says "CONNECT YOUR DEVICE(S)"
    when there are none.

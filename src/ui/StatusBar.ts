@@ -44,10 +44,11 @@ const enum Tier {
 
 const STRINGS = {
     connectDevices: 'CONNECT YOUR DEVICE(S)',
-    header: '| | Device | Connection | Battery |\n|:-:|:--|:--|:--|\n',
-    none: '—',
     reading: '…',
 };
+
+/** From this percentage the hover's battery icon is full (three bars). */
+const ICON_FULL = 67;
 
 /**
  * One status bar item: the connected Logitech devices that have a battery, with their battery;
@@ -82,7 +83,7 @@ export class StatusBar implements vscode.Disposable {
         }
         const detected = StatusBar.detected(this.devices);
         const listed = detected.filter((d) => d.hasBattery === true);
-        this.item.tooltip = detected.length === 0 ? STRINGS.connectDevices : StatusBar.table(detected);
+        this.item.tooltip = detected.length === 0 ? STRINGS.connectDevices : StatusBar.hover(detected);
         if (listed.length === 0) {
             this.item.text = '$(plug)';
             this.item.backgroundColor = undefined;
@@ -123,17 +124,48 @@ export class StatusBar implements vscode.Disposable {
         return `$(${TYPE_ICONS.get(d.deviceType) ?? DEFAULT_ICON})`;
     }
 
-    /** The hover: one row per device with its icon, name, connection, and battery or charging state. */
-    private static table(devices: DeviceInfo[]): vscode.MarkdownString {
-        const rows = devices.map((d) => {
-            // The status bar's value (73%, GOOD, …); no battery, or none known (features
-            // unreadable), alike, as G HUB shows neither.
-            const battery = d.hasBattery !== true ? STRINGS.none : (d.battery && StatusBar.value(d.battery)) || STRINGS.reading;
-            // Connection as an icon, as G HUB: a plug for USB, waves for a receiver.
-            const connection = d.connection === 'direct' ? '$(plug)' : '$(radio-tower)';
-            return `| ${StatusBar.icon(d)} | **${escape(d.name)}** | ${connection} | ${battery} |\n`;
+    /**
+     * The hover, laid out as G HUB's device list: per device its icon and name, then a line with
+     * its battery (`73%` and a battery icon) and its connection icon; dividers between devices.
+     */
+    private static hover(devices: DeviceInfo[]): vscode.MarkdownString {
+        const blocks = devices.map((d) => {
+            // As G HUB: a plug for a cable, waves for a receiver.
+            const connection = d.connection === 'direct' ? '$(plug)' : '$(lucide-wifi)';
+            const details = [StatusBar.batteryDetail(d), connection].filter((s) => s).join(' ');
+            return `${StatusBar.icon(d)} **${escape(d.name)}**  \n${details}`;
         });
-        return new vscode.MarkdownString(STRINGS.header + rows.join(''), true);
+        return new vscode.MarkdownString(blocks.join('\n\n---\n\n'), true);
+    }
+
+    /** `73% <battery icon>`; nothing without a battery, or when none is known (as G HUB). */
+    private static batteryDetail(d: DeviceInfo): string {
+        if (d.hasBattery !== true) {
+            return '';
+        }
+        if (!d.battery) {
+            return STRINGS.reading;
+        }
+        return [StatusBar.valueText(d.battery), `$(${StatusBar.batteryIcon(d.battery)})`].filter((s) => s).join(' ');
+    }
+
+    /** Charging, else the level's tier: full from 67 %, medium, low, critical (the status bar's tiers). */
+    private static batteryIcon(b: Battery): string {
+        if (b.charging) {
+            return 'lucide-battery-charging';
+        }
+        const level = b.percentage ?? b.level;
+        if (level === undefined) {
+            return 'lucide-battery';
+        }
+        const tier = StatusBar.batteryTier(b);
+        return tier === Tier.Critical
+            ? 'lucide-battery-warning'
+            : tier === Tier.Low
+              ? 'lucide-battery-low'
+              : level >= ICON_FULL
+                ? 'lucide-battery-full'
+                : 'lucide-battery-medium';
     }
 
     /** The icon, and the battery once it has been read. */
@@ -145,23 +177,30 @@ export class StatusBar implements vscode.Disposable {
         return `${icon} ${StatusBar.value(d.battery)}`;
     }
 
+    /** The status bar's value: `73%`, `GOOD` or `3.91V`, then `$(zap)` when charging. */
     private static value(b: Battery): string {
-        const charging = b.charging ? '$(zap)' : '';
+        return `${StatusBar.valueText(b)}${b.charging ? '$(zap)' : ''}`;
+    }
+
+    private static valueText(b: Battery): string {
         if (b.percentage !== undefined) {
-            return `${Math.round(b.percentage)}%${charging}`;
+            return `${Math.round(b.percentage)}%`;
         }
         if (b.level !== undefined) {
-            return `${WarningLevel[b.level]}${charging}`;
+            return WarningLevel[b.level];
         }
         if (b.millivolts !== undefined) {
-            return `${(b.millivolts / 1000).toFixed(2)}V${charging}`;
+            return `${(b.millivolts / 1000).toFixed(2)}V`;
         }
-        return charging;
+        return '';
     }
 
     private static tier(d: DeviceInfo): Tier {
-        const b = d.battery;
-        if (!b || b.charging) {
+        return d.battery ? StatusBar.batteryTier(d.battery) : Tier.Ok;
+    }
+
+    private static batteryTier(b: Battery): Tier {
+        if (b.charging) {
             return Tier.Ok;
         }
         if (b.percentage !== undefined) {
@@ -178,7 +217,7 @@ export class StatusBar implements vscode.Disposable {
     }
 }
 
-/** Text as literal Markdown: no formatting, table cells or theme icons from device names. */
+/** Text as literal Markdown: no formatting, dividers or theme icons from device names. */
 function escape(text: string): string {
     return text.replace(/[\\`*_{}[\]()#+\-.!|<>$~]/g, '\\$&');
 }
