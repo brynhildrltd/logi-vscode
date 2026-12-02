@@ -6,7 +6,7 @@
 - Fix: voltage-only devices showed no `$(zap)` while charging.
 - With no device with a battery connected, the status bar shows `Logi` instead of a plug icon.
 - Fix: the mouse, headset, trackball, touchpad, microphone and speaker icons were drawn off-centre, with extra space on the right.
-- The hover lists every connected Logitech device as G HUB's device list does: per device its name, then its battery (`73%` and a battery icon for the level or charging) and a connection icon (USB or wireless receiver), with dividers between devices. Devices without a battery, such as a wired keyboard or a webcam, are in the hover but not in the status bar. Webcams get a camera icon, and devices of unknown type a circuit-board icon instead of a monitor.
+- The hover lists every connected Logitech device as G HUB's device list does: per device its name, then its battery (`73%` and a battery icon for the level), a bolt while charging, and a connection icon (USB or wireless receiver), with dividers between devices. Devices without a battery, such as a wired keyboard or a webcam, are in the hover but not in the status bar. Webcams get a camera icon, and devices of unknown type a circuit-board icon instead of a monitor.
 - Only devices that are on and have a battery are listed. Inactive devices are no longer shown (unlike Options+), so a mouse plugged in to charge shows once instead of twice. Devices without a battery, such as a webcam, no longer show as a blank monitor icon.
 
 ## 0.3.0

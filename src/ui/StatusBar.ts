@@ -128,13 +128,15 @@ export class StatusBar implements vscode.Disposable {
 
     /**
      * The hover, laid out as G HUB's device list: per device its icon and name, then a line with
-     * its battery (`73%` and a battery icon) and its connection icon; dividers between devices.
+     * its battery (`73%` and a battery icon), `$(zap)` while charging, and its connection icon;
+     * dividers between devices.
      */
     private static hover(devices: DeviceInfo[]): vscode.MarkdownString {
         const blocks = devices.map((d) => {
-            // As G HUB: a plug for a cable, waves for a receiver.
+            // As G HUB: the bolt just left of the connection, a plug for a cable, waves for a receiver.
+            const charging = d.hasBattery === true && d.battery?.charging ? '$(zap)' : '';
             const connection = d.connection === 'direct' ? '$(plug)' : '$(lucide-wifi)';
-            const details = [StatusBar.batteryDetail(d), connection].filter((s) => s).join(' ');
+            const details = [StatusBar.batteryDetail(d), charging, connection].filter((s) => s).join(' ');
             return `${StatusBar.icon(d)} **${escape(d.name)}**  \n${details}`;
         });
         return new vscode.MarkdownString(blocks.join('\n\n---\n\n'), true);
@@ -151,16 +153,16 @@ export class StatusBar implements vscode.Disposable {
         return [StatusBar.valueText(d.battery), `$(${StatusBar.batteryIcon(d.battery)})`].filter((s) => s).join(' ');
     }
 
-    /** Charging, else the level's tier: full from 67 %, medium, low, critical (the status bar's tiers). */
+    /**
+     * The level, charging or not (charging shows as `$(zap)` beside it): full from 67 %, medium,
+     * low, critical (the status bar's tiers). Warning levels are percentages too (GOOD 50, GREAT 90).
+     */
     private static batteryIcon(b: Battery): string {
-        if (b.charging) {
-            return 'lucide-battery-charging';
-        }
         const level = b.percentage ?? b.level;
         if (level === undefined) {
             return 'lucide-battery';
         }
-        const tier = StatusBar.batteryTier(b);
+        const tier = StatusBar.levelTier(b);
         return tier === Tier.Critical
             ? 'lucide-battery-warning'
             : tier === Tier.Low
@@ -201,10 +203,12 @@ export class StatusBar implements vscode.Disposable {
         return d.battery ? StatusBar.batteryTier(d.battery) : Tier.Ok;
     }
 
+    /** The status bar's warning: none while charging. */
     private static batteryTier(b: Battery): Tier {
-        if (b.charging) {
-            return Tier.Ok;
-        }
+        return b.charging ? Tier.Ok : StatusBar.levelTier(b);
+    }
+
+    private static levelTier(b: Battery): Tier {
         if (b.percentage !== undefined) {
             return b.percentage >= TIER_GOOD ? Tier.Ok : b.percentage >= TIER_LOW ? Tier.Low : Tier.Critical;
         }

@@ -123,13 +123,6 @@
           "fontPath": "./media/lucide.woff",
           "fontCharacter": "\\E3AC"
         }
-      },
-      "lucide-battery-charging": {
-        "description": "Battery charging",
-        "default": {
-          "fontPath": "./media/lucide.woff",
-          "fontCharacter": "\\E054"
-        }
       }
     }
   },
