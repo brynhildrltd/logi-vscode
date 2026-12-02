@@ -3,6 +3,7 @@
 ## 0.3.0
 
 - Status bar behaves like Logitech Options+: nothing shown until the first scan finishes; inactive devices stay listed with their icon only; "CONNECT YOUR DEVICE(S)" when there are none; Options+ battery wording in the tooltip; red background for critical and yellow for low batteries; devices ordered as in Options+.
+- No manual refresh (as in Options+): the click action and the Refresh command are removed; values update from device events.
 
 ## 0.2.0
 

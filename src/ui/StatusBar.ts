@@ -14,7 +14,6 @@ const TYPE_ICONS: ReadonlyMap<DeviceType, string> = new Map([
     [DeviceType.SPEAKER, 'speaker'],
 ]);
 const DEFAULT_ICON = 'device-desktop';
-const SPINNER = '$(sync~spin)';
 
 /** Device list order: lower first, others 99, keyboards last; ties by id. */
 const TYPE_ORDER: ReadonlyMap<DeviceType, number> = new Map([
@@ -58,28 +57,16 @@ const STRINGS = {
 export class StatusBar implements vscode.Disposable {
     private readonly item: vscode.StatusBarItem;
     private started = false;
-    private refreshing = false;
     private devices: DeviceInfo[] = [];
 
-    constructor(command: string) {
+    constructor() {
         this.item = vscode.window.createStatusBarItem('logi-vscode.status', vscode.StatusBarAlignment.Right, 50);
         this.item.name = 'Logi Status';
-        this.item.command = command;
-    }
-
-    get isRefreshing(): boolean {
-        return this.refreshing;
     }
 
     /** The first enumeration has finished: the item appears. Until then nothing is shown. */
     markStarted(): void {
         this.started = true;
-        this.render();
-    }
-
-    /** Shows the spinner after the devices while a refresh runs. */
-    setRefreshing(refreshing: boolean): void {
-        this.refreshing = refreshing;
         this.render();
     }
 
@@ -93,16 +80,15 @@ export class StatusBar implements vscode.Disposable {
             this.item.hide();
             return;
         }
-        const spin = this.refreshing ? `  ${SPINNER}` : '';
         const listed = StatusBar.listed(this.devices);
         if (listed.length === 0) {
-            this.item.text = `$(plug)${spin}`;
+            this.item.text = '$(plug)';
             this.item.tooltip = STRINGS.connectDevices;
             this.item.backgroundColor = undefined;
             this.item.show();
             return;
         }
-        this.item.text = listed.map((d) => StatusBar.segment(d)).join('  ') + spin;
+        this.item.text = listed.map((d) => StatusBar.segment(d)).join('  ');
         this.item.tooltip = listed.map((d) => `${d.name}: ${StatusBar.describe(d)}`).join('\n');
         const worst = Math.max(Tier.Ok, ...listed.map((d) => StatusBar.tier(d)));
         this.item.backgroundColor =

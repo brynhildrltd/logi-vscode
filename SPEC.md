@@ -1134,10 +1134,9 @@ These follow the Options+ desktop UI (`logioptionsplus` Electron app, `app.asar`
    battery copy above (a voltage-only device shows `<volts> V`).
 3. **Startup:** nothing is shown until the first enumeration finishes (Options+ shows an empty view while loading).
 4. **No devices:** `$(plug)`, tooltip "CONNECT YOUR DEVICE(S)".
-5. **Refresh:** values update from battery events (§5) and connection changes (§6A), and voltage-only devices are
-   re-read every 60 s (§6A.7). In addition, a click forces re-enumeration and a re-read, with `$(sync~spin)` after the
-   devices until it finishes; clicks during a refresh are ignored (Options+ has no equivalent; owner request).
-   **Commands:** `Logi: Refresh`, `Logi: Show Log` (an output channel that logs requests and replies in the agent's log
+5. **Refresh:** none by the user, as in Options+. Values update from battery events (§5) and connection changes (§6A),
+   and voltage-only devices are re-read every 60 s (§6A.7). The item has no click action.
+   **Commands:** `Logi: Show Log` (an output channel that logs requests and replies in the agent's log
    style, e.g. "-hid- … [W]: … len=…").
 
 ## 8. Packaging

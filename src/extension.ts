@@ -21,24 +21,12 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     const batteryModel = new BatteryModel();
     deviceManager.arrivalRemovalPublisher.subscribe(batteryModel);
 
-    const statusBar = new StatusBar('logi-vscode.refresh');
+    const statusBar = new StatusBar();
     batteryModel.changePublisher.subscribe({ onChange: (devices) => statusBar.update(devices) });
 
     context.subscriptions.push(
         output,
         statusBar,
-        vscode.commands.registerCommand('logi-vscode.refresh', async () => {
-            if (statusBar.isRefreshing) {
-                return;
-            }
-            statusBar.setRefreshing(true);
-            try {
-                await hardwareBus.scan();
-                await batteryModel.refreshAll();
-            } finally {
-                statusBar.setRefreshing(false);
-            }
-        }),
         vscode.commands.registerCommand('logi-vscode.showLog', () => output.show()),
         vscode.workspace.onDidChangeConfiguration((e) => {
             if (e.affectsConfiguration('logi.verboseLog')) {
