@@ -1103,7 +1103,7 @@ These are product decisions, not protocol facts. The owner may change them.
    - `<icon>` is the device type (§4.2.1): codicon `keyboard` for keyboards and numpads; Lucide `mouse` for mice,
      `joystick` for trackballs, `touchpad` for touchpads, `headset` for headsets, `mic` for microphones, `speaker` for
      speakers; codicon `device-desktop` otherwise. The Lucide glyphs (ISC licence) ship as a six-glyph font,
-     `media/lucide.woff`, contributed as `logi-mouse`, `logi-joystick`, `logi-touchpad`, `logi-headset`, `logi-mic`, `logi-speaker`
+     `media/lucide.woff`, contributed as `mouse`, `joystick`, `touchpad`, `headset`, `mic`, `speaker`
    - with a percentage (0x1000, 0x1004): `<icon> <percentage>%`
    - with a level only: `<icon> <LEVEL>`, where LEVEL is one of CRITICAL, LOW, GOOD, FULL
    - with a voltage only (0x1001, 0x1F20, §5.6.3): `<icon> <volts>V`

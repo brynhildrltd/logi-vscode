@@ -39,42 +39,42 @@
       }
     },
     "icons": {
-      "logi-mouse": {
+      "mouse": {
         "description": "Mouse",
         "default": {
           "fontPath": "./media/lucide.woff",
           "fontCharacter": "\\E28E"
         }
       },
-      "logi-headset": {
+      "headset": {
         "description": "Headset",
         "default": {
           "fontPath": "./media/lucide.woff",
           "fontCharacter": "\\E5BD"
         }
       },
-      "logi-joystick": {
+      "joystick": {
         "description": "Trackball",
         "default": {
           "fontPath": "./media/lucide.woff",
           "fontCharacter": "\\E355"
         }
       },
-      "logi-touchpad": {
+      "touchpad": {
         "description": "Touchpad",
         "default": {
           "fontPath": "./media/lucide.woff",
           "fontCharacter": "\\E449"
         }
       },
-      "logi-speaker": {
+      "speaker": {
         "description": "Speaker",
         "default": {
           "fontPath": "./media/lucide.woff",
           "fontCharacter": "\\E166"
         }
       },
-      "logi-mic": {
+      "mic": {
         "description": "Microphone",
         "default": {
           "fontPath": "./media/lucide.woff",

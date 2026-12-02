@@ -6,12 +6,12 @@ import { DeviceType } from '../battery/DevioHelper';
 const TYPE_ICONS: ReadonlyMap<DeviceType, string> = new Map([
     [DeviceType.KEYBOARD, 'keyboard'],
     [DeviceType.NUMPAD, 'keyboard'],
-    [DeviceType.MOUSE, 'logi-mouse'],
-    [DeviceType.TRACKBALL, 'logi-joystick'],
-    [DeviceType.TOUCHPAD, 'logi-touchpad'],
-    [DeviceType.HEADSET, 'logi-headset'],
-    [DeviceType.MICROPHONE, 'logi-mic'],
-    [DeviceType.SPEAKER, 'logi-speaker'],
+    [DeviceType.MOUSE, 'mouse'],
+    [DeviceType.TRACKBALL, 'joystick'],
+    [DeviceType.TOUCHPAD, 'touchpad'],
+    [DeviceType.HEADSET, 'headset'],
+    [DeviceType.MICROPHONE, 'mic'],
+    [DeviceType.SPEAKER, 'speaker'],
 ]);
 const DEFAULT_ICON = 'device-desktop';
 const SPINNER = '$(sync~spin)';
