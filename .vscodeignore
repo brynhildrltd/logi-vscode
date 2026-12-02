@@ -1,0 +1,17 @@
+.vscode/**
+.github/**
+out/**
+src/**
+docs/**
+SPEC.md
+.gitignore
+esbuild.js
+**/tsconfig.json
+**/eslint.config.mjs
+**/*.map
+**/*.ts
+node_modules/**
+!node_modules/node-hid/**
+!node_modules/pkg-prebuilds/**
+node_modules/node-hid/src/**
+node_modules/node-hid/hidapi/**

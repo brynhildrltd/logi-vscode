@@ -1,0 +1,473 @@
+# devio RTTI class hierarchy (logioptionsplus_agent.exe 2.9.1013853)
+# Source: MSVC RTTI ClassHierarchyDescriptor/BaseClassArray, dumped with pefile + capstone tooling (hier.py).
+# Format: Class@devio : base classes in RTTI BaseClassArray order (lambda classes omitted).
+executor_error@devio : runtime_error@std, exception@std
+DevioException@devio : runtime_error@std, exception@std
+DevioExceptionShuttingDown@devio : DevioException@devio, runtime_error@std, exception@std
+future_error@devio : logic_error@std, exception@std
+IFeature0000Root@devio : 
+IFeature0001FeatureSet@devio : 
+IFeature0003FirmwareInfo@devio : 
+DevioExceptionFailure@devio : DevioException@devio, runtime_error@std, exception@std
+DevioExceptionHpp20InvalidFunctionId@devio : DevioException@devio, runtime_error@std, exception@std
+IFeature0005DeviceNameType@devio : 
+IFeature0007DeviceFriendlyName@devio : 
+IFeature0011PropertyAccess@devio : 
+DevioExceptionCommandResponseTooShort@devio : DevioException@devio, runtime_error@std, exception@std
+IFeature1010ChargingControl@devio : 
+IFeature1300LEDControl@devio : 
+DevioExceptionHpp20InvalidArgument@devio : DevioException@devio, runtime_error@std, exception@std
+IFeature1807ConfigurableProperties@devio : 
+IFeature1802DeviceReset@devio : 
+IFeature1806ConfigurableDeviceProperties@devio : 
+IFeature1815HostsInfos@devio : 
+IFeature18A1LEDState@devio : 
+IFeature1890RfTest@devio : 
+DevioExceptionUnexpectedResponse@devio : DevioException@devio, runtime_error@std, exception@std
+IAccessoryBus@devio : IIAccessoryBus@devio, IJobQueueAccess@devio, ?$Producer@VReenumerate@IIAccessoryBus@devio@@@devio
+AccessoryBus@devio : IAccessoryBus@devio, IIAccessoryBus@devio, IJobQueueAccess@devio, ?$Producer@VReenumerate@IIAccessoryBus@devio@@@devio, IHardwareBus@devio, IIHardwareBus@devio, IJobQueueAccess@devio, ?$Producer@VPlugUnplug@IIHardwareBus@devio@@@devio, ReceiverStub@devio, IReceiver@devio, IIReceiver@devio, ?$Producer@VBleProDiscovery@IIReceiver@devio@@@devio, ?$Producer@VBleProPairing@IIReceiver@devio@@@devio, ?$Producer@VDfuControlTimeout@IIReceiver@devio@@@devio, ?$Producer@VLockingChange@IIReceiver@devio@@@devio, ?$Producer@VRegisterZeroOverwritten@IIReceiver@devio@@@devio, ?$Subscriber@VWriteReport@IIDevice@devio@@@devio, WriteReport@IIDevice@devio, ?$Subscriber@VActiveChanged@IIDeviceManager@devio@@@devio, ActiveChanged@IIDeviceManager@devio, ?$Subscriber@VReport@IIDevice@devio@@@devio, Report@IIDevice@devio, ?$Subscriber@VEvent@IIFeature1894LightspeedDevicePairing@devio@@@devio, Event@IIFeature1894LightspeedDevicePairing@devio, ?$enable_shared_from_this@VAccessoryBus@devio@@@std
+IFeature1B04SpecialKeys@devio : IIFeature1B04SpecialKeys@devio, ?$Producer@VKeyReport@IIFeature1B04SpecialKeys@devio@@@devio, ?$Producer@VRawXYReport@IIFeature1B04SpecialKeys@devio@@@devio, ?$Producer@VRawWheelReport@IIFeature1B04SpecialKeys@devio@@@devio
+IFeature1C00PersistentRemappableAction@devio : 
+IFeature1E00EnableHiddenFeatures@devio : 
+IFeature2006PointerAxesOrientation@devio : 
+IFeature2121HiResWheel@devio : IIFeature2121HiResWheel@devio, ?$Producer@VReport@IIFeature2121HiResWheel@devio@@@devio, ?$Producer@VSettingChange@IIFeature2121HiResWheel@devio@@@devio, ?$Producer@VRatchetSwitch@IIFeature2121HiResWheel@devio@@@devio
+IFeature2201AdjustableDPI@devio : 
+IFeature2205PointerMotionScaling@devio : 
+IFeature2230AngleSnapping@devio : 
+IFeature40A0FnInversion@devio : 
+IFeature4522DKU@devio : 
+IFeature4540KBLayout@devio : 
+IFeature8060ReportRate@devio : 
+IFeature8080PerKeyLighting@devio : 
+IFeature8081PerKeyLighting@devio : 
+IFeature8088MultiLightbar@devio : 
+IFeature80A3LegacyAxisResponseCurve@devio : 
+IFeature8310Equalizer@devio : 
+IFeature1A00PresenterControl@devio : 
+IFeature1805OOBState@devio : 
+IFeature1A013DSensor@devio : IIFeature1A013DSensor@devio, ?$Producer@VRawXYZReport@IIFeature1A013DSensor@devio@@@devio, ?$Producer@VNotif1Report@IIFeature1A013DSensor@devio@@@devio, ?$Producer@VNotif2Report@IIFeature1A013DSensor@devio@@@devio
+IFeature1816BleProPrepairing@devio : 
+IFeature0003CentPPBridge@devio : IIFeature0003CentPPBridge@devio, ?$Producer@VConnectionStateChangedEvent@IIFeature0003CentPPBridge@devio@@@devio, ?$Producer@VMessageEvent@IIFeature0003CentPPBridge@devio@@@devio
+DevioExceptionCentppInvalidSize@devio : DevioException@devio, runtime_error@std, exception@std
+IFeature0100DeviceInfo@devio : 
+DevioExceptionCentppInvalidFeature@devio : DevioException@devio, runtime_error@std, exception@std
+DevioExceptionCentppInvalidParam@devio : DevioException@devio, runtime_error@std, exception@std
+DevioExceptionCouldNotOpenDevice@devio : DevioException@devio, runtime_error@std, exception@std
+DevioExceptionNoResponse@devio : DevioException@devio, runtime_error@std, exception@std
+DevioExceptionNotConnected@devio : DevioException@devio, runtime_error@std, exception@std
+DevioExceptionCannotOpenHandleToDevice@devio : DevioException@devio, runtime_error@std, exception@std
+DevioExceptionInvalidDeviceHandle@devio : DevioException@devio, runtime_error@std, exception@std
+DevioExceptionHpp10Success@devio : DevioException@devio, runtime_error@std, exception@std
+DevioExceptionHpp10InvalidSubid@devio : DevioException@devio, runtime_error@std, exception@std
+DevioExceptionHpp10InvalidAddress@devio : DevioException@devio, runtime_error@std, exception@std
+DevioExceptionHpp10InvalidValue@devio : DevioException@devio, runtime_error@std, exception@std
+DevioExceptionHpp10ConnectFail@devio : DevioException@devio, runtime_error@std, exception@std
+DevioExceptionHpp10TooManyDevices@devio : DevioException@devio, runtime_error@std, exception@std
+DevioExceptionHpp10AlreadyExists@devio : DevioException@devio, runtime_error@std, exception@std
+DevioExceptionHpp10Busy@devio : DevioException@devio, runtime_error@std, exception@std
+DevioExceptionHpp10UnknownDevice@devio : DevioException@devio, runtime_error@std, exception@std
+DevioExceptionHpp10ResourceError@devio : DevioException@devio, runtime_error@std, exception@std
+DevioExceptionHpp10RequestUnavailable@devio : DevioException@devio, runtime_error@std, exception@std
+DevioExceptionHpp10InvalidParamValue@devio : DevioException@devio, runtime_error@std, exception@std
+DevioExceptionHpp10WrongPinCode@devio : DevioException@devio, runtime_error@std, exception@std
+DevioExceptionHpp10UnknownError@devio : DevioException@devio, runtime_error@std, exception@std
+DevioExceptionNotHpp20@devio : DevioException@devio, runtime_error@std, exception@std
+DevioExceptionPingDidNotMatch@devio : DevioException@devio, runtime_error@std, exception@std
+DevioExceptionNoFeatureSetFeature@devio : DevioException@devio, runtime_error@std, exception@std
+DevioExceptionWriteExceedsCollectionSize@devio : DevioException@devio, runtime_error@std, exception@std
+DevioExceptionCannotPerformBlockingWriteOnReadThread@devio : DevioException@devio, runtime_error@std, exception@std
+DevioExceptionCannotPerformWriteWithoutReadThreadRunning@devio : DevioException@devio, runtime_error@std, exception@std
+DevioExceptionDeviceRemoved@devio : DevioException@devio, runtime_error@std, exception@std
+DevioExceptionNameTruncated@devio : DevioException@devio, runtime_error@std, exception@std
+DevioExceptionFeatureNotPresent@devio : DevioException@devio, runtime_error@std, exception@std
+DevioExceptionDynamicLinkError@devio : DevioException@devio, runtime_error@std, exception@std
+DevioExceptionDevicePathEmpty@devio : DevioException@devio, runtime_error@std, exception@std
+DevioExceptionFailedToOpenDevice@devio : DevioException@devio, runtime_error@std, exception@std
+DevioExceptionCannotGetHidAttributes@devio : DevioException@devio, runtime_error@std, exception@std
+DevioExceptionCannotGetPreparsedData@devio : DevioException@devio, runtime_error@std, exception@std
+DevioExceptionCannotGetHidCaps@devio : DevioException@devio, runtime_error@std, exception@std
+DevioExceptionNonVendorUsagePage@devio : DevioException@devio, runtime_error@std, exception@std
+DevioExceptionNotHidppUsageCode@devio : DevioException@devio, runtime_error@std, exception@std
+DevioExceptionWriteTimeout@devio : DevioException@devio, runtime_error@std, exception@std
+DevioExceptionWriteError@devio : DevioException@devio, runtime_error@std, exception@std
+DevioExceptionFailedToCreateWindow@devio : DevioException@devio, runtime_error@std, exception@std
+DevioExceptionWin32PnPFailure@devio : DevioException@devio, runtime_error@std, exception@std
+DevioExceptionWrongType@devio : DevioException@devio, runtime_error@std, exception@std
+DevioExceptionHpp20NoError@devio : DevioException@devio, runtime_error@std, exception@std
+DevioExceptionHpp20Unknown@devio : DevioException@devio, runtime_error@std, exception@std
+DevioExceptionHpp20OutOfRange@devio : DevioException@devio, runtime_error@std, exception@std
+DevioExceptionHpp20HwError@devio : DevioException@devio, runtime_error@std, exception@std
+DevioExceptionHpp20NotAllowed@devio : DevioException@devio, runtime_error@std, exception@std
+DevioExceptionHpp20InvalidFeatureIndex@devio : DevioException@devio, runtime_error@std, exception@std
+DevioExceptionHpp20Busy@devio : DevioException@devio, runtime_error@std, exception@std
+DevioExceptionHpp20Unsupported@devio : DevioException@devio, runtime_error@std, exception@std
+DevioExceptionHpp20UnknownError@devio : DevioException@devio, runtime_error@std, exception@std
+DevioExceptionAbandoned@devio : DevioException@devio, runtime_error@std, exception@std
+DevioExceptionCommandResponseInvalid@devio : DevioException@devio, runtime_error@std, exception@std
+DevioExceptionNoMoreItems@devio : DevioException@devio, runtime_error@std, exception@std
+DevioExceptionNoCapability@devio : DevioException@devio, runtime_error@std, exception@std
+DevioExceptionWrongSize@devio : DevioException@devio, runtime_error@std, exception@std
+DevioExceptionInvalidGroupHandle@devio : DevioException@devio, runtime_error@std, exception@std
+DevioExceptionSpuriousWriteError@devio : DevioException@devio, runtime_error@std, exception@std
+DevioExceptionUnexpectedException@devio : DevioException@devio, runtime_error@std, exception@std
+DevioExceptionFailedToRegisterDeviceNotification@devio : DevioException@devio, runtime_error@std, exception@std
+DevioExceptionFailedToRegisterSuspResumeNotification@devio : DevioException@devio, runtime_error@std, exception@std
+DevioExceptionIgnoringBluetoothDevice@devio : DevioException@devio, runtime_error@std, exception@std
+DevioExceptionUnifyingFakeArrivalMismatch@devio : DevioException@devio, runtime_error@std, exception@std
+DevioExceptionDataAlreadyInUse@devio : DevioException@devio, runtime_error@std, exception@std
+DevioExceptionFwVersionChanged@devio : DevioException@devio, runtime_error@std, exception@std
+DevioExceptionSwidConflict@devio : DevioException@devio, runtime_error@std, exception@std
+DevioExceptionCannotGetHidLinkCollectionNodes@devio : DevioException@devio, runtime_error@std, exception@std
+DevioExceptionNotLogitechVendorId@devio : DevioException@devio, runtime_error@std, exception@std
+DevioExceptionWriteTooShort@devio : DevioException@devio, runtime_error@std, exception@std
+DevioExceptionNoBluetoothRadio@devio : DevioException@devio, runtime_error@std, exception@std
+DevioExceptionCannotGetBluetoothDeviceInfo@devio : DevioException@devio, runtime_error@std, exception@std
+DevioExceptionFileHandleClosed@devio : DevioException@devio, runtime_error@std, exception@std
+DevioExceptionInvalidConfigItem@devio : DevioException@devio, runtime_error@std, exception@std
+DevioExceptionUnifyingMaxRetryAttempts@devio : DevioException@devio, runtime_error@std, exception@std
+DevioExceptionNotActive@devio : DevioException@devio, runtime_error@std, exception@std
+DevioExceptionRequestCancelled@devio : DevioException@devio, runtime_error@std, exception@std
+DevioExceptionInternalTooEarly@devio : DevioException@devio, runtime_error@std, exception@std
+DevioExceptionNullRequest@devio : DevioException@devio, runtime_error@std, exception@std
+DevioExceptionRequestAlreadyContinued@devio : DevioException@devio, runtime_error@std, exception@std
+DevioExceptionCaptureExpired@devio : DevioException@devio, runtime_error@std, exception@std
+DevioExceptionCookieMismatch@devio : DevioException@devio, runtime_error@std, exception@std
+DevioExceptionNotConfigured@devio : DevioException@devio, runtime_error@std, exception@std
+DevioExceptionNoRunLoopDelivery@devio : DevioException@devio, runtime_error@std, exception@std
+DevioExceptionException@devio : DevioException@devio, runtime_error@std, exception@std
+DevioExceptionJobQueueStopped@devio : DevioException@devio, runtime_error@std, exception@std
+DevioExceptionBrokenPromise@devio : DevioException@devio, runtime_error@std, exception@std
+DevioExceptionInvalidExecutor@devio : DevioException@devio, runtime_error@std, exception@std
+DevioExceptionSuspending@devio : DevioException@devio, runtime_error@std, exception@std
+DevioExceptionCentppNoError@devio : DevioException@devio, runtime_error@std, exception@std
+DevioExceptionCentppInvalidFunctionId@devio : DevioException@devio, runtime_error@std, exception@std
+DevioExceptionCentppInvalidSwid@devio : DevioException@devio, runtime_error@std, exception@std
+DevioExceptionCentppTimeout@devio : DevioException@devio, runtime_error@std, exception@std
+DevioExceptionCentppLowResource@devio : DevioException@devio, runtime_error@std, exception@std
+DevioExceptionCentppNotConnected@devio : DevioException@devio, runtime_error@std, exception@std
+DevioExceptionCentppBusy@devio : DevioException@devio, runtime_error@std, exception@std
+DevioExceptionCentppNotAvailable@devio : DevioException@devio, runtime_error@std, exception@std
+DevioExceptionCentppFailed@devio : DevioException@devio, runtime_error@std, exception@std
+DevioExceptionCentppMalformed@devio : DevioException@devio, runtime_error@std, exception@std
+DevioExceptionCentppNotAuthorized@devio : DevioException@devio, runtime_error@std, exception@std
+DevioExceptionCentppUnknownError@devio : DevioException@devio, runtime_error@std, exception@std
+DevioExceptionOmittedFromWhitelist@devio : DevioException@devio, runtime_error@std, exception@std
+DevioExceptionHighestNumberedError@devio : DevioException@devio, runtime_error@std, exception@std
+IDevice@devio : IIDevice@devio, IJobQueueAccess@devio, ?$Producer@VReport@IIDevice@devio@@@devio, ?$Producer@VWriteReport@IIDevice@devio@@@devio, ?$Producer@VCommandMonitor@IIDevice@devio@@@devio, ?$Producer@VConnect@IIDevice@devio@@@devio, ?$Producer@VConfigChange@IIDevice@devio@@@devio, ?$Producer@VAttributeChange@IIDevice@devio@@@devio
+Device@devio : IDevice@devio, IIDevice@devio, IJobQueueAccess@devio, ?$Producer@VReport@IIDevice@devio@@@devio, ?$Producer@VWriteReport@IIDevice@devio@@@devio, ?$Producer@VCommandMonitor@IIDevice@devio@@@devio, ?$Producer@VConnect@IIDevice@devio@@@devio, ?$Producer@VConfigChange@IIDevice@devio@@@devio, ?$Producer@VAttributeChange@IIDevice@devio@@@devio, ?$Subscriber@VRead@IIHardwareDevice@devio@@@devio, Read@IIHardwareDevice@devio, ?$Subscriber@VWrite@IIHardwareDevice@devio@@@devio, Write@IIHardwareDevice@devio, ?$Subscriber@VConnect@IIHardwareDevice@devio@@@devio, Connect@IIHardwareDevice@devio, ?$Subscriber@VFastDisconnect@IIHardwareDevice@devio@@@devio, FastDisconnect@IIHardwareDevice@devio, ?$Subscriber@VActiveChanged@IIDeviceManager@devio@@@devio, ActiveChanged@IIDeviceManager@devio, ?$Subscriber@VReport@IIFeature1D4BWirelessStatus@devio@@@devio, Report@IIFeature1D4BWirelessStatus@devio, ?$Subscriber@VTimerEvent@IITimer@devio@@@devio, TimerEvent@IITimer@devio, ?$Subscriber@VPlugUnplug@IIHardwareBus@devio@@@devio, PlugUnplug@IIHardwareBus@devio, ?$enable_shared_from_this@VDevice@devio@@@std
+UnifyingBus@devio : Device@devio, IDevice@devio, IIDevice@devio, IJobQueueAccess@devio, ?$Producer@VReport@IIDevice@devio@@@devio, ?$Producer@VWriteReport@IIDevice@devio@@@devio, ?$Producer@VCommandMonitor@IIDevice@devio@@@devio, ?$Producer@VConnect@IIDevice@devio@@@devio, ?$Producer@VConfigChange@IIDevice@devio@@@devio, ?$Producer@VAttributeChange@IIDevice@devio@@@devio, ?$Subscriber@VRead@IIHardwareDevice@devio@@@devio, Read@IIHardwareDevice@devio, ?$Subscriber@VWrite@IIHardwareDevice@devio@@@devio, Write@IIHardwareDevice@devio, ?$Subscriber@VConnect@IIHardwareDevice@devio@@@devio, Connect@IIHardwareDevice@devio, ?$Subscriber@VFastDisconnect@IIHardwareDevice@devio@@@devio, FastDisconnect@IIHardwareDevice@devio, ?$Subscriber@VActiveChanged@IIDeviceManager@devio@@@devio, ActiveChanged@IIDeviceManager@devio, ?$Subscriber@VReport@IIFeature1D4BWirelessStatus@devio@@@devio, Report@IIFeature1D4BWirelessStatus@devio, ?$Subscriber@VTimerEvent@IITimer@devio@@@devio, TimerEvent@IITimer@devio, ?$Subscriber@VPlugUnplug@IIHardwareBus@devio@@@devio, PlugUnplug@IIHardwareBus@devio, ?$enable_shared_from_this@VDevice@devio@@@std, IHardwareBus@devio, IIHardwareBus@devio, IJobQueueAccess@devio, ?$Producer@VPlugUnplug@IIHardwareBus@devio@@@devio, IReceiver@devio, IIReceiver@devio, ?$Producer@VBleProDiscovery@IIReceiver@devio@@@devio, ?$Producer@VBleProPairing@IIReceiver@devio@@@devio, ?$Producer@VDfuControlTimeout@IIReceiver@devio@@@devio, ?$Producer@VLockingChange@IIReceiver@devio@@@devio, ?$Producer@VRegisterZeroOverwritten@IIReceiver@devio@@@devio, ?$Subscriber@VRegisterZeroOverwritten@IIReceiver@devio@@@devio, RegisterZeroOverwritten@IIReceiver@devio
+IHardwareBus@devio : IIHardwareBus@devio, IJobQueueAccess@devio, ?$Producer@VPlugUnplug@IIHardwareBus@devio@@@devio
+IHardwareDevice@devio : IIHardwareDevice@devio, IJobQueueAccess@devio, ?$Producer@VFastDisconnect@IIHardwareDevice@devio@@@devio, ?$Producer@VConnect@IIHardwareDevice@devio@@@devio, ?$Producer@VRead@IIHardwareDevice@devio@@@devio, ?$Producer@VWrite@IIHardwareDevice@devio@@@devio
+UnifyingDevice@devio : IHardwareDevice@devio, IIHardwareDevice@devio, IJobQueueAccess@devio, ?$Producer@VFastDisconnect@IIHardwareDevice@devio@@@devio, ?$Producer@VConnect@IIHardwareDevice@devio@@@devio, ?$Producer@VRead@IIHardwareDevice@devio@@@devio, ?$Producer@VWrite@IIHardwareDevice@devio@@@devio, ?$enable_shared_from_this@VUnifyingDevice@devio@@@std
+IFeature0103FeatureSet@devio : 
+AccessoryDevice@devio : IHardwareDevice@devio, IIHardwareDevice@devio, IJobQueueAccess@devio, ?$Producer@VFastDisconnect@IIHardwareDevice@devio@@@devio, ?$Producer@VConnect@IIHardwareDevice@devio@@@devio, ?$Producer@VRead@IIHardwareDevice@devio@@@devio, ?$Producer@VWrite@IIHardwareDevice@devio@@@devio, ?$enable_shared_from_this@VAccessoryDevice@devio@@@std
+IFeature0102Root@devio : 
+executor@devio : continuable@devio
+continuable@devio : 
+job_queue@devio : executor@devio, continuable@devio
+safe_executor@devio : executor@devio, continuable@devio
+IJobQueueAccess@devio : 
+IDeviceManager@devio : IIDeviceManager@devio, IJobQueueAccess@devio, ?$Producer@VArrivalRemoval@IIDeviceManager@devio@@@devio, ?$Producer@VActiveChanged@IIDeviceManager@devio@@@devio, ?$Producer@VConfigChanged@IIDeviceManager@devio@@@devio, ?$Producer@VUnreportedError@IIDeviceManager@devio@@@devio, ?$Producer@VSentryEvent@IIDeviceManager@devio@@@devio
+IIDeviceManager@devio : 
+CDevio@devio : IDeviceManager@devio, IIDeviceManager@devio, IJobQueueAccess@devio, ?$Producer@VArrivalRemoval@IIDeviceManager@devio@@@devio, ?$Producer@VActiveChanged@IIDeviceManager@devio@@@devio, ?$Producer@VConfigChanged@IIDeviceManager@devio@@@devio, ?$Producer@VUnreportedError@IIDeviceManager@devio@@@devio, ?$Producer@VSentryEvent@IIDeviceManager@devio@@@devio
+IIFeature@devio : 
+Feature0000Root@devio : Feature@devio, IFeature@devio, IIFeature@devio, IJobQueueAccess@devio, ?$Producer@VFeatureReport@IIFeature@devio@@@devio, ?$enable_shared_from_this@VFeature@devio@@@std, ?$FeatureCreator@VFeature0000Root@devio@@@devio, IFeature0000Root@devio
+Feature@devio : IFeature@devio, IIFeature@devio, IJobQueueAccess@devio, ?$Producer@VFeatureReport@IIFeature@devio@@@devio, ?$enable_shared_from_this@VFeature@devio@@@std
+IFeature@devio : IIFeature@devio, IJobQueueAccess@devio, ?$Producer@VFeatureReport@IIFeature@devio@@@devio
+Feature0001FeatureSet@devio : Feature@devio, IFeature@devio, IIFeature@devio, IJobQueueAccess@devio, ?$Producer@VFeatureReport@IIFeature@devio@@@devio, ?$enable_shared_from_this@VFeature@devio@@@std, ?$FeatureCreator@VFeature0001FeatureSet@devio@@@devio, IFeature0001FeatureSet@devio
+Feature0003FirmwareInfo@devio : Feature@devio, IFeature@devio, IIFeature@devio, IJobQueueAccess@devio, ?$Producer@VFeatureReport@IIFeature@devio@@@devio, ?$enable_shared_from_this@VFeature@devio@@@std, ?$FeatureCreator@VFeature0003FirmwareInfo@devio@@@devio, IFeature0003FirmwareInfo@devio
+Feature0005DeviceNameType@devio : Feature@devio, IFeature@devio, IIFeature@devio, IJobQueueAccess@devio, ?$Producer@VFeatureReport@IIFeature@devio@@@devio, ?$enable_shared_from_this@VFeature@devio@@@std, ?$FeatureCreator@VFeature0005DeviceNameType@devio@@@devio, IFeature0005DeviceNameType@devio
+Feature0007DeviceFriendlyName@devio : Feature@devio, IFeature@devio, IIFeature@devio, IJobQueueAccess@devio, ?$Producer@VFeatureReport@IIFeature@devio@@@devio, ?$enable_shared_from_this@VFeature@devio@@@std, ?$FeatureCreator@VFeature0007DeviceFriendlyName@devio@@@devio, IFeature0007DeviceFriendlyName@devio
+IIFeature0008SwitchAndKeepAlive@devio : 
+Feature0008SwitchAndKeepAlive@devio : Feature@devio, IFeature@devio, IIFeature@devio, IJobQueueAccess@devio, ?$Producer@VFeatureReport@IIFeature@devio@@@devio, ?$enable_shared_from_this@VFeature@devio@@@std, ?$FeatureCreator@VFeature0008SwitchAndKeepAlive@devio@@@devio, IFeature0008SwitchAndKeepAlive@devio, IIFeature0008SwitchAndKeepAlive@devio, ?$Producer@VEvent@IIFeature0008SwitchAndKeepAlive@devio@@@devio
+IIFeature0009Subdevices@devio : 
+Feature0009Subdevices@devio : Feature@devio, IFeature@devio, IIFeature@devio, IJobQueueAccess@devio, ?$Producer@VFeatureReport@IIFeature@devio@@@devio, ?$enable_shared_from_this@VFeature@devio@@@std, ?$FeatureCreator@VFeature0009Subdevices@devio@@@devio, ?$Subscriber@VReenumerate@IIAccessoryBus@devio@@@devio, Reenumerate@IIAccessoryBus@devio, IFeature0009Subdevices@devio, IIFeature0009Subdevices@devio, ?$Producer@VEvent@IIFeature0009Subdevices@devio@@@devio
+Feature0011PropertyAccess@devio : Feature@devio, IFeature@devio, IIFeature@devio, IJobQueueAccess@devio, ?$Producer@VFeatureReport@IIFeature@devio@@@devio, ?$enable_shared_from_this@VFeature@devio@@@std, ?$FeatureCreator@VFeature0011PropertyAccess@devio@@@devio, IFeature0011PropertyAccess@devio
+IIFeature0020ConfigChange@devio : 
+Feature0020ConfigChange@devio : Feature@devio, IFeature@devio, IIFeature@devio, IJobQueueAccess@devio, ?$Producer@VFeatureReport@IIFeature@devio@@@devio, ?$enable_shared_from_this@VFeature@devio@@@std, ?$FeatureCreator@VFeature0020ConfigChange@devio@@@devio, IFeature0020ConfigChange@devio, IIFeature0020ConfigChange@devio, ?$Producer@VConfigReport@IIFeature0020ConfigChange@devio@@@devio
+IIFeature0021CryptoIdentifier@devio : 
+Feature0021CryptoIdentifier@devio : Feature@devio, IFeature@devio, IIFeature@devio, IJobQueueAccess@devio, ?$Producer@VFeatureReport@IIFeature@devio@@@devio, ?$enable_shared_from_this@VFeature@devio@@@std, ?$FeatureCreator@VFeature0021CryptoIdentifier@devio@@@devio, IFeature0021CryptoIdentifier@devio, IIFeature0021CryptoIdentifier@devio, ?$Producer@VRegenDetect@IIFeature0021CryptoIdentifier@devio@@@devio
+IIFeature00c0DFUControl@devio : 
+Feature00c0DFUControl@devio : Feature@devio, IFeature@devio, IIFeature@devio, IJobQueueAccess@devio, ?$Producer@VFeatureReport@IIFeature@devio@@@devio, ?$enable_shared_from_this@VFeature@devio@@@std, ?$FeatureCreator@VFeature00c0DFUControl@devio@@@devio, IFeature00c0DFUControl@devio, IIFeature00c0DFUControl@devio, ?$Producer@VConfigReport@IIFeature00c0DFUControl@devio@@@devio
+IIFeature00c1DFUControl@devio : 
+Feature00c1DFUControl@devio : Feature@devio, IFeature@devio, IIFeature@devio, IJobQueueAccess@devio, ?$Producer@VFeatureReport@IIFeature@devio@@@devio, ?$enable_shared_from_this@VFeature@devio@@@std, ?$FeatureCreator@VFeature00c1DFUControl@devio@@@devio, IFeature00c1DFUControl@devio, IIFeature00c1DFUControl@devio, ?$Producer@VConfigReport@IIFeature00c1DFUControl@devio@@@devio
+IIFeature00c2DFUControl@devio : 
+Feature00c2DFUControl@devio : Feature@devio, IFeature@devio, IIFeature@devio, IJobQueueAccess@devio, ?$Producer@VFeatureReport@IIFeature@devio@@@devio, ?$enable_shared_from_this@VFeature@devio@@@std, ?$FeatureCreator@VFeature00c2DFUControl@devio@@@devio, IFeature00c2DFUControl@devio, IIFeature00c2DFUControl@devio, ?$Producer@VConfigReport@IIFeature00c2DFUControl@devio@@@devio
+IIFeature00c3DFUControl@devio : 
+Feature00c3DFUControl@devio : Feature@devio, IFeature@devio, IIFeature@devio, IJobQueueAccess@devio, ?$Producer@VFeatureReport@IIFeature@devio@@@devio, ?$enable_shared_from_this@VFeature@devio@@@std, ?$FeatureCreator@VFeature00c3DFUControl@devio@@@devio, IFeature00c3DFUControl@devio, IIFeature00c3DFUControl@devio, ?$Producer@VEvents@IIFeature00c3DFUControl@devio@@@devio
+IIFeature00d0DFU@devio : 
+Feature00d0DFU@devio : Feature@devio, IFeature@devio, IIFeature@devio, IJobQueueAccess@devio, ?$Producer@VFeatureReport@IIFeature@devio@@@devio, ?$enable_shared_from_this@VFeature@devio@@@std, ?$FeatureCreator@VFeature00d0DFU@devio@@@devio, IFeature00d0DFU@devio, IIFeature00d0DFU@devio, ?$Producer@VReport@IIFeature00d0DFU@devio@@@devio
+IIFeature00d1ResumableDFU@devio : 
+Feature00d1ResumableDFU@devio : Feature@devio, IFeature@devio, IIFeature@devio, IJobQueueAccess@devio, ?$Producer@VFeatureReport@IIFeature@devio@@@devio, ?$enable_shared_from_this@VFeature@devio@@@std, ?$FeatureCreator@VFeature00d1ResumableDFU@devio@@@devio, IFeature00d1ResumableDFU@devio, IIFeature00d1ResumableDFU@devio, ?$Producer@VReport@IIFeature00d1ResumableDFU@devio@@@devio
+IIFeature1000BatteryUnifiedLevelStatus@devio : 
+Feature1000BatteryUnifiedLeveStatus@devio : Feature@devio, IFeature@devio, IIFeature@devio, IJobQueueAccess@devio, ?$Producer@VFeatureReport@IIFeature@devio@@@devio, ?$enable_shared_from_this@VFeature@devio@@@std, ?$FeatureCreator@VFeature1000BatteryUnifiedLeveStatus@devio@@@devio, IFeature1000BatteryUnifiedLevelStatus@devio, IIFeature1000BatteryUnifiedLevelStatus@devio, ?$Producer@VReport@IIFeature1000BatteryUnifiedLevelStatus@devio@@@devio
+IIFeature1001BatteryVoltage@devio : 
+Feature1001BatteryVoltage@devio : Feature@devio, IFeature@devio, IIFeature@devio, IJobQueueAccess@devio, ?$Producer@VFeatureReport@IIFeature@devio@@@devio, ?$enable_shared_from_this@VFeature@devio@@@std, ?$FeatureCreator@VFeature1001BatteryVoltage@devio@@@devio, IFeature1001BatteryVoltage@devio, IIFeature1001BatteryVoltage@devio, ?$Producer@VReport@IIFeature1001BatteryVoltage@devio@@@devio
+IIFeature1004UnifiedBattery@devio : 
+Feature1004UnifiedBattery@devio : Feature@devio, IFeature@devio, IIFeature@devio, IJobQueueAccess@devio, ?$Producer@VFeatureReport@IIFeature@devio@@@devio, ?$enable_shared_from_this@VFeature@devio@@@std, ?$FeatureCreator@VFeature1004UnifiedBattery@devio@@@devio, IFeature1004UnifiedBattery@devio, IIFeature1004UnifiedBattery@devio, ?$Producer@VBatteryStatus@IIFeature1004UnifiedBattery@devio@@@devio
+Feature1010ChargingControl@devio : Feature@devio, IFeature@devio, IIFeature@devio, IJobQueueAccess@devio, ?$Producer@VFeatureReport@IIFeature@devio@@@devio, ?$enable_shared_from_this@VFeature@devio@@@std, ?$FeatureCreator@VFeature1010ChargingControl@devio@@@devio, IFeature1010ChargingControl@devio
+Feature1300LEDControl@devio : Feature@devio, IFeature@devio, IIFeature@devio, IJobQueueAccess@devio, ?$Producer@VFeatureReport@IIFeature@devio@@@devio, ?$enable_shared_from_this@VFeature@devio@@@std, ?$FeatureCreator@VFeature1300LEDControl@devio@@@devio, IFeature1300LEDControl@devio
+IIFeature1500ForcePairing@devio : 
+Feature1500ForcePairing@devio : Feature@devio, IFeature@devio, IIFeature@devio, IJobQueueAccess@devio, ?$Producer@VFeatureReport@IIFeature@devio@@@devio, ?$enable_shared_from_this@VFeature@devio@@@std, ?$FeatureCreator@VFeature1500ForcePairing@devio@@@devio, IFeature1500ForcePairing@devio, IIFeature1500ForcePairing@devio, ?$Producer@VReport@IIFeature1500ForcePairing@devio@@@devio
+IIFeature1701UserActivityMonitoring@devio : 
+Feature1701UserActivityMonitoring@devio : Feature@devio, IFeature@devio, IIFeature@devio, IJobQueueAccess@devio, ?$Producer@VFeatureReport@IIFeature@devio@@@devio, ?$enable_shared_from_this@VFeature@devio@@@std, ?$FeatureCreator@VFeature1701UserActivityMonitoring@devio@@@devio, IFeature1701UserActivityMonitoring@devio, IIFeature1701UserActivityMonitoring@devio, ?$Producer@VReport@IIFeature1701UserActivityMonitoring@devio@@@devio
+IIFeature1800GenericTest@devio : 
+Feature1800GenericTest@devio : Feature@devio, IFeature@devio, IIFeature@devio, IJobQueueAccess@devio, ?$Producer@VFeatureReport@IIFeature@devio@@@devio, ?$enable_shared_from_this@VFeature@devio@@@std, ?$FeatureCreator@VFeature1800GenericTest@devio@@@devio, IFeature1800GenericTest@devio, IIFeature1800GenericTest@devio, ?$Producer@VGenericResponse@IIFeature1800GenericTest@devio@@@devio
+IIFeature1801ManufacturingMode@devio : 
+Feature1801ManufacturingMode@devio : Feature@devio, IFeature@devio, IIFeature@devio, IJobQueueAccess@devio, ?$Producer@VFeatureReport@IIFeature@devio@@@devio, ?$enable_shared_from_this@VFeature@devio@@@std, ?$FeatureCreator@VFeature1801ManufacturingMode@devio@@@devio, IFeature1801ManufacturingMode@devio, IIFeature1801ManufacturingMode@devio, ?$Producer@VGenericResponse@IIFeature1801ManufacturingMode@devio@@@devio
+Feature1807ConfigurableProperties@devio : Feature@devio, IFeature@devio, IIFeature@devio, IJobQueueAccess@devio, ?$Producer@VFeatureReport@IIFeature@devio@@@devio, ?$enable_shared_from_this@VFeature@devio@@@std, ?$FeatureCreator@VFeature1807ConfigurableProperties@devio@@@devio, IFeature1807ConfigurableProperties@devio
+Feature1802DeviceReset@devio : Feature@devio, IFeature@devio, IIFeature@devio, IJobQueueAccess@devio, ?$Producer@VFeatureReport@IIFeature@devio@@@devio, ?$enable_shared_from_this@VFeature@devio@@@std, ?$FeatureCreator@VFeature1802DeviceReset@devio@@@devio, IFeature1802DeviceReset@devio
+Feature1806ConfigurableDeviceProperties@devio : Feature@devio, IFeature@devio, IIFeature@devio, IJobQueueAccess@devio, ?$Producer@VFeatureReport@IIFeature@devio@@@devio, ?$enable_shared_from_this@VFeature@devio@@@std, ?$FeatureCreator@VFeature1806ConfigurableDeviceProperties@devio@@@devio, IFeature1806ConfigurableDeviceProperties@devio
+IIFeature1814ChangeHost@devio : 
+Feature1814ChangeHost@devio : Feature@devio, IFeature@devio, IIFeature@devio, IJobQueueAccess@devio, ?$Producer@VFeatureReport@IIFeature@devio@@@devio, ?$enable_shared_from_this@VFeature@devio@@@std, ?$FeatureCreator@VFeature1814ChangeHost@devio@@@devio, IFeature1814ChangeHost@devio, IIFeature1814ChangeHost@devio, ?$Producer@VCookieChange@IIFeature1814ChangeHost@devio@@@devio, ?$Producer@VChangeHost@IIFeature1814ChangeHost@devio@@@devio
+Feature1815HostsInfos@devio : Feature@devio, IFeature@devio, IIFeature@devio, IJobQueueAccess@devio, ?$Producer@VFeatureReport@IIFeature@devio@@@devio, ?$enable_shared_from_this@VFeature@devio@@@std, ?$FeatureCreator@VFeature1815HostsInfos@devio@@@devio, IFeature1815HostsInfos@devio
+Feature18A1LEDState@devio : Feature@devio, IFeature@devio, IIFeature@devio, IJobQueueAccess@devio, ?$Producer@VFeatureReport@IIFeature@devio@@@devio, ?$enable_shared_from_this@VFeature@devio@@@std, ?$FeatureCreator@VFeature18A1LEDState@devio@@@devio, IFeature18A1LEDState@devio
+Feature1890RfTest@devio : Feature@devio, IFeature@devio, IIFeature@devio, IJobQueueAccess@devio, ?$Producer@VFeatureReport@IIFeature@devio@@@devio, ?$enable_shared_from_this@VFeature@devio@@@std, ?$FeatureCreator@VFeature1890RfTest@devio@@@devio, IFeature1890RfTest@devio
+IIFeature1894LightspeedDevicePairing@devio : 
+Feature1894LightspeedDevicePairing@devio : Feature@devio, IFeature@devio, IIFeature@devio, IJobQueueAccess@devio, ?$Producer@VFeatureReport@IIFeature@devio@@@devio, ?$enable_shared_from_this@VFeature@devio@@@std, ?$FeatureCreator@VFeature1894LightspeedDevicePairing@devio@@@devio, IFeature1894LightspeedDevicePairing@devio, IIFeature1894LightspeedDevicePairing@devio, ?$Producer@VEvent@IIFeature1894LightspeedDevicePairing@devio@@@devio
+IIFeature1895ReceiverNotifications@devio : 
+Feature1895ReceiverNotifications@devio : Feature@devio, IFeature@devio, IIFeature@devio, IJobQueueAccess@devio, ?$Producer@VFeatureReport@IIFeature@devio@@@devio, ?$enable_shared_from_this@VFeature@devio@@@std, ?$FeatureCreator@VFeature1895ReceiverNotifications@devio@@@devio, ?$Subscriber@VReenumerate@IIAccessoryBus@devio@@@devio, Reenumerate@IIAccessoryBus@devio, IFeature1895ReceiverNotifications@devio, IIFeature1895ReceiverNotifications@devio, ?$Producer@VEvent@IIFeature1895ReceiverNotifications@devio@@@devio
+IIFeature1981KeyboardBacklight@devio : 
+Feature1981KeyboardBacklight@devio : Feature@devio, IFeature@devio, IIFeature@devio, IJobQueueAccess@devio, ?$Producer@VFeatureReport@IIFeature@devio@@@devio, ?$enable_shared_from_this@VFeature@devio@@@std, ?$FeatureCreator@VFeature1981KeyboardBacklight@devio@@@devio, IFeature1981KeyboardBacklight@devio, IIFeature1981KeyboardBacklight@devio, ?$Producer@VReport@IIFeature1981KeyboardBacklight@devio@@@devio
+IIFeature1982Backlight@devio : 
+Feature1982Backlight@devio : Feature@devio, IFeature@devio, IIFeature@devio, IJobQueueAccess@devio, ?$Producer@VFeatureReport@IIFeature@devio@@@devio, ?$enable_shared_from_this@VFeature@devio@@@std, ?$FeatureCreator@VFeature1982Backlight@devio@@@devio, IFeature1982Backlight@devio, IIFeature1982Backlight@devio, ?$Producer@VReport@IIFeature1982Backlight@devio@@@devio
+IIFeature1983KeyboardBacklight@devio : 
+Feature1983KeyboardBacklight@devio : Feature@devio, IFeature@devio, IIFeature@devio, IJobQueueAccess@devio, ?$Producer@VFeatureReport@IIFeature@devio@@@devio, ?$enable_shared_from_this@VFeature@devio@@@std, ?$FeatureCreator@VFeature1983KeyboardBacklight@devio@@@devio, IFeature1983KeyboardBacklight@devio, IIFeature1983KeyboardBacklight@devio, ?$Producer@VReport@IIFeature1983KeyboardBacklight@devio@@@devio
+IIFeature1990IlluminationLight@devio : 
+Feature1990IlluminationLight@devio : Feature@devio, IFeature@devio, IIFeature@devio, IJobQueueAccess@devio, ?$Producer@VFeatureReport@IIFeature@devio@@@devio, ?$enable_shared_from_this@VFeature@devio@@@std, ?$FeatureCreator@VFeature1990IlluminationLight@devio@@@devio, IFeature1990IlluminationLight@devio, IIFeature1990IlluminationLight@devio, ?$Producer@VReport@IIFeature1990IlluminationLight@devio@@@devio
+IIFeature1B00SpecialKeys@devio : 
+Feature1B00SpecialKeys@devio : Feature@devio, IFeature@devio, IIFeature@devio, IJobQueueAccess@devio, ?$Producer@VFeatureReport@IIFeature@devio@@@devio, ?$enable_shared_from_this@VFeature@devio@@@std, ?$FeatureCreator@VFeature1B00SpecialKeys@devio@@@devio, IFeature1B00SpecialKeys@devio, IIFeature1B00SpecialKeys@devio, ?$Producer@VKeyReport@IIFeature1B00SpecialKeys@devio@@@devio
+IIFeature1B03SpecialKeys@devio : 
+Feature1B03SpecialKeys@devio : Feature@devio, IFeature@devio, IIFeature@devio, IJobQueueAccess@devio, ?$Producer@VFeatureReport@IIFeature@devio@@@devio, ?$enable_shared_from_this@VFeature@devio@@@std, ?$FeatureCreator@VFeature1B03SpecialKeys@devio@@@devio, IFeature1B03SpecialKeys@devio, IIFeature1B03SpecialKeys@devio, ?$Producer@VKeyReport@IIFeature1B03SpecialKeys@devio@@@devio
+IIFeature1B04SpecialKeys@devio : 
+Feature1B04SpecialKeys@devio : Feature@devio, IFeature@devio, IIFeature@devio, IJobQueueAccess@devio, ?$Producer@VFeatureReport@IIFeature@devio@@@devio, ?$enable_shared_from_this@VFeature@devio@@@std, ?$FeatureCreator@VFeature1B04SpecialKeys@devio@@@devio, IFeature1B04SpecialKeys@devio, IIFeature1B04SpecialKeys@devio, ?$Producer@VKeyReport@IIFeature1B04SpecialKeys@devio@@@devio, ?$Producer@VRawXYReport@IIFeature1B04SpecialKeys@devio@@@devio, ?$Producer@VRawWheelReport@IIFeature1B04SpecialKeys@devio@@@devio
+IIFeature1BC0ReportHIDUsages@devio : 
+Feature1BC0ReportHIDUsages@devio : Feature@devio, IFeature@devio, IIFeature@devio, IJobQueueAccess@devio, ?$Producer@VFeatureReport@IIFeature@devio@@@devio, ?$enable_shared_from_this@VFeature@devio@@@std, ?$FeatureCreator@VFeature1BC0ReportHIDUsages@devio@@@devio, IFeature1BC0ReportHIDUsages@devio, IIFeature1BC0ReportHIDUsages@devio, ?$Producer@VReport@IIFeature1BC0ReportHIDUsages@devio@@@devio
+Feature1C00PersistentRemappableAction@devio : Feature@devio, IFeature@devio, IIFeature@devio, IJobQueueAccess@devio, ?$Producer@VFeatureReport@IIFeature@devio@@@devio, ?$enable_shared_from_this@VFeature@devio@@@std, ?$FeatureCreator@VFeature1C00PersistentRemappableAction@devio@@@devio, IFeature1C00PersistentRemappableAction@devio
+IIFeature1D4BWirelessStatus@devio : 
+Feature1D4BWirelessStatus@devio : Feature@devio, IFeature@devio, IIFeature@devio, IJobQueueAccess@devio, ?$Producer@VFeatureReport@IIFeature@devio@@@devio, ?$enable_shared_from_this@VFeature@devio@@@std, ?$FeatureCreator@VFeature1D4BWirelessStatus@devio@@@devio, IFeature1D4BWirelessStatus@devio, IIFeature1D4BWirelessStatus@devio, ?$Producer@VReport@IIFeature1D4BWirelessStatus@devio@@@devio
+Feature1E00EnableHiddenFeatures@devio : Feature@devio, IFeature@devio, IIFeature@devio, IJobQueueAccess@devio, ?$Producer@VFeatureReport@IIFeature@devio@@@devio, ?$enable_shared_from_this@VFeature@devio@@@std, ?$FeatureCreator@VFeature1E00EnableHiddenFeatures@devio@@@devio, IFeature1E00EnableHiddenFeatures@devio
+IIFeature1F1FFirmwareProperties@devio : 
+Feature1F1FFirmwareProperties@devio : Feature@devio, IFeature@devio, IIFeature@devio, IJobQueueAccess@devio, ?$Producer@VFeatureReport@IIFeature@devio@@@devio, ?$enable_shared_from_this@VFeature@devio@@@std, ?$FeatureCreator@VFeature1F1FFirmwareProperties@devio@@@devio, IFeature1F1FFirmwareProperties@devio, IIFeature1F1FFirmwareProperties@devio, ?$Producer@VReport@IIFeature1F1FFirmwareProperties@devio@@@devio
+IIFeature1F1FFirmwareProperty@devio : 
+Feature1F1FFirmwareProperty@devio : IFeature1F1FFirmwareProperty@devio, IIFeature1F1FFirmwareProperty@devio, ?$Producer@VNotification@IIFeature1F1FFirmwareProperty@devio@@@devio
+IIFeature1F20ADCMeasurement@devio : 
+Feature1F20ADCMeasurement@devio : Feature@devio, IFeature@devio, IIFeature@devio, IJobQueueAccess@devio, ?$Producer@VFeatureReport@IIFeature@devio@@@devio, ?$enable_shared_from_this@VFeature@devio@@@std, ?$FeatureCreator@VFeature1F20ADCMeasurement@devio@@@devio, IFeature1F20ADCMeasurement@devio, IIFeature1F20ADCMeasurement@devio, ?$Producer@VReport@IIFeature1F20ADCMeasurement@devio@@@devio
+IIFeature2005ButtonSwapCancel@devio : 
+Feature2005ButtonSwapCancel@devio : Feature@devio, IFeature@devio, IIFeature@devio, IJobQueueAccess@devio, ?$Producer@VFeatureReport@IIFeature@devio@@@devio, ?$enable_shared_from_this@VFeature@devio@@@std, ?$FeatureCreator@VFeature2005ButtonSwapCancel@devio@@@devio, IFeature2005ButtonSwapCancel@devio, IIFeature2005ButtonSwapCancel@devio, ?$Producer@VSettingChange@IIFeature2005ButtonSwapCancel@devio@@@devio
+Feature2006PointerAxesOrientation@devio : Feature@devio, IFeature@devio, IIFeature@devio, IJobQueueAccess@devio, ?$Producer@VFeatureReport@IIFeature@devio@@@devio, ?$enable_shared_from_this@VFeature@devio@@@std, ?$FeatureCreator@VFeature2006PointerAxesOrientation@devio@@@devio, IFeature2006PointerAxesOrientation@devio
+IFeature211XSmartShiftBase@devio : 
+Feature2110SmartShift@devio : Feature@devio, IFeature@devio, IIFeature@devio, IJobQueueAccess@devio, ?$Producer@VFeatureReport@IIFeature@devio@@@devio, ?$enable_shared_from_this@VFeature@devio@@@std, ?$FeatureCreator@VFeature2110SmartShift@devio@@@devio, IFeature2110SmartShift@devio, IFeature211XSmartShiftBase@devio
+Feature2111SmartShiftWithTunableTorque@devio : Feature@devio, IFeature@devio, IIFeature@devio, IJobQueueAccess@devio, ?$Producer@VFeatureReport@IIFeature@devio@@@devio, ?$enable_shared_from_this@VFeature@devio@@@std, ?$FeatureCreator@VFeature2111SmartShiftWithTunableTorque@devio@@@devio, IFeature2111SmartShiftWithTunableTorque@devio, IFeature211XSmartShiftBase@devio
+IIFeature2121HiResWheel@devio : 
+Feature2121HiResWheel@devio : Feature@devio, IFeature@devio, IIFeature@devio, IJobQueueAccess@devio, ?$Producer@VFeatureReport@IIFeature@devio@@@devio, ?$enable_shared_from_this@VFeature@devio@@@std, ?$FeatureCreator@VFeature2121HiResWheel@devio@@@devio, IFeature2121HiResWheel@devio, IIFeature2121HiResWheel@devio, ?$Producer@VReport@IIFeature2121HiResWheel@devio@@@devio, ?$Producer@VSettingChange@IIFeature2121HiResWheel@devio@@@devio, ?$Producer@VRatchetSwitch@IIFeature2121HiResWheel@devio@@@devio
+IIFeature2130RatchetWheel@devio : 
+Feature2130RatchetWheel@devio : Feature@devio, IFeature@devio, IIFeature@devio, IJobQueueAccess@devio, ?$Producer@VFeatureReport@IIFeature@devio@@@devio, ?$enable_shared_from_this@VFeature@devio@@@std, ?$FeatureCreator@VFeature2130RatchetWheel@devio@@@devio, IFeature2130RatchetWheel@devio, IIFeature2130RatchetWheel@devio, ?$Producer@VReport@IIFeature2130RatchetWheel@devio@@@devio
+IIFeature2150Thumbwheel@devio : 
+Feature2150Thumbwheel@devio : Feature@devio, IFeature@devio, IIFeature@devio, IJobQueueAccess@devio, ?$Producer@VFeatureReport@IIFeature@devio@@@devio, ?$enable_shared_from_this@VFeature@devio@@@std, ?$FeatureCreator@VFeature2150Thumbwheel@devio@@@devio, IFeature2150Thumbwheel@devio, IIFeature2150Thumbwheel@devio, ?$Producer@VEvent@IIFeature2150Thumbwheel@devio@@@devio
+Feature2201AdjustableDPI@devio : Feature@devio, IFeature@devio, IIFeature@devio, IJobQueueAccess@devio, ?$Producer@VFeatureReport@IIFeature@devio@@@devio, ?$enable_shared_from_this@VFeature@devio@@@std, ?$FeatureCreator@VFeature2201AdjustableDPI@devio@@@devio, IFeature2201AdjustableDPI@devio
+IIFeature2202ExtendedAdjustableDPI@devio : 
+Feature2202ExtendedAdjustableDPI@devio : Feature@devio, IFeature@devio, IIFeature@devio, IJobQueueAccess@devio, ?$Producer@VFeatureReport@IIFeature@devio@@@devio, ?$enable_shared_from_this@VFeature@devio@@@std, ?$FeatureCreator@VFeature2202ExtendedAdjustableDPI@devio@@@devio, IFeature2202ExtendedAdjustableDPI@devio, IIFeature2202ExtendedAdjustableDPI@devio, ?$Producer@VEvent@IIFeature2202ExtendedAdjustableDPI@devio@@@devio
+Feature2205PointerMotionScaling@devio : Feature@devio, IFeature@devio, IIFeature@devio, IJobQueueAccess@devio, ?$Producer@VFeatureReport@IIFeature@devio@@@devio, ?$enable_shared_from_this@VFeature@devio@@@std, ?$FeatureCreator@VFeature2205PointerMotionScaling@devio@@@devio, IFeature2205PointerMotionScaling@devio
+Feature2230AngleSnapping@devio : Feature@devio, IFeature@devio, IIFeature@devio, IJobQueueAccess@devio, ?$Producer@VFeatureReport@IIFeature@devio@@@devio, ?$enable_shared_from_this@VFeature@devio@@@std, ?$FeatureCreator@VFeature2230AngleSnapping@devio@@@devio, IFeature2230AngleSnapping@devio
+IIFeature2240SurfaceTuning@devio : 
+Feature2240SurfaceTuning@devio : Feature@devio, IFeature@devio, IIFeature@devio, IJobQueueAccess@devio, ?$Producer@VFeatureReport@IIFeature@devio@@@devio, ?$enable_shared_from_this@VFeature@devio@@@std, ?$FeatureCreator@VFeature2240SurfaceTuning@devio@@@devio, IFeature2240SurfaceTuning@devio, IIFeature2240SurfaceTuning@devio, ?$Producer@VReport@IIFeature2240SurfaceTuning@devio@@@devio
+IIFeature2400HybridTracking@devio : 
+Feature2400HybridTracking@devio : Feature@devio, IFeature@devio, IIFeature@devio, IJobQueueAccess@devio, ?$Producer@VFeatureReport@IIFeature@devio@@@devio, ?$enable_shared_from_this@VFeature@devio@@@std, ?$FeatureCreator@VFeature2400HybridTracking@devio@@@devio, IFeature2400HybridTracking@devio, IIFeature2400HybridTracking@devio, ?$Producer@VReport@IIFeature2400HybridTracking@devio@@@devio
+IIFeature2250AnalysisMode@devio : 
+Feature2250AnalysisMode@devio : Feature@devio, IFeature@devio, IIFeature@devio, IJobQueueAccess@devio, ?$Producer@VFeatureReport@IIFeature@devio@@@devio, ?$enable_shared_from_this@VFeature@devio@@@std, ?$FeatureCreator@VFeature2250AnalysisMode@devio@@@devio, IFeature2250AnalysisMode@devio, IIFeature2250AnalysisMode@devio, ?$Producer@VEvent@IIFeature2250AnalysisMode@devio@@@devio
+Feature40A0FnInversion@devio : Feature@devio, IFeature@devio, IIFeature@devio, IJobQueueAccess@devio, ?$Producer@VFeatureReport@IIFeature@devio@@@devio, ?$enable_shared_from_this@VFeature@devio@@@std, ?$FeatureCreator@VFeature40A0FnInversion@devio@@@devio, IFeature40A0FnInversion@devio
+IIFeature40A2FnInversion@devio : 
+Feature40A2FnInversion@devio : Feature@devio, IFeature@devio, IIFeature@devio, IJobQueueAccess@devio, ?$Producer@VFeatureReport@IIFeature@devio@@@devio, ?$enable_shared_from_this@VFeature@devio@@@std, ?$FeatureCreator@VFeature40A2FnInversion@devio@@@devio, IFeature40A2FnInversion@devio, IIFeature40A2FnInversion@devio, ?$Producer@VSettingChange@IIFeature40A2FnInversion@devio@@@devio
+IIFeature4220LockKeyState@devio : 
+Feature4220LockKeyState@devio : Feature@devio, IFeature@devio, IIFeature@devio, IJobQueueAccess@devio, ?$Producer@VFeatureReport@IIFeature@devio@@@devio, ?$enable_shared_from_this@VFeature@devio@@@std, ?$FeatureCreator@VFeature4220LockKeyState@devio@@@devio, IFeature4220LockKeyState@devio, IIFeature4220LockKeyState@devio, ?$Producer@VReport@IIFeature4220LockKeyState@devio@@@devio
+IIFeature4521DisableKeys@devio : 
+Feature4521DisableKeys@devio : Feature@devio, IFeature@devio, IIFeature@devio, IJobQueueAccess@devio, ?$Producer@VFeatureReport@IIFeature@devio@@@devio, ?$enable_shared_from_this@VFeature@devio@@@std, ?$FeatureCreator@VFeature4521DisableKeys@devio@@@devio, IFeature4521DisableKeys@devio, IIFeature4521DisableKeys@devio, ?$Producer@VSettingChange@IIFeature4521DisableKeys@devio@@@devio
+Feature4522DisableKeysByUsage@devio : Feature@devio, IFeature@devio, IIFeature@devio, IJobQueueAccess@devio, ?$Producer@VFeatureReport@IIFeature@devio@@@devio, ?$enable_shared_from_this@VFeature@devio@@@std, ?$FeatureCreator@VFeature4522DisableKeysByUsage@devio@@@devio, IFeature4522DKU@devio
+IIFeature4530DualPlatform@devio : 
+Feature4530DualPlatform@devio : Feature@devio, IFeature@devio, IIFeature@devio, IJobQueueAccess@devio, ?$Producer@VFeatureReport@IIFeature@devio@@@devio, ?$enable_shared_from_this@VFeature@devio@@@std, ?$FeatureCreator@VFeature4530DualPlatform@devio@@@devio, IFeature4530DualPlatform@devio, IIFeature4530DualPlatform@devio, ?$Producer@VReport@IIFeature4530DualPlatform@devio@@@devio
+IIFeature4531MultiPlatform@devio : 
+Feature4531MultiPlatform@devio : Feature@devio, IFeature@devio, IIFeature@devio, IJobQueueAccess@devio, ?$Producer@VFeatureReport@IIFeature@devio@@@devio, ?$enable_shared_from_this@VFeature@devio@@@std, ?$FeatureCreator@VFeature4531MultiPlatform@devio@@@devio, IFeature4531MultiPlatform@devio, IIFeature4531MultiPlatform@devio, ?$Producer@VReport@IIFeature4531MultiPlatform@devio@@@devio
+Feature4540KBLayout@devio : Feature@devio, IFeature@devio, IIFeature@devio, IJobQueueAccess@devio, ?$Producer@VFeatureReport@IIFeature@devio@@@devio, ?$enable_shared_from_this@VFeature@devio@@@std, ?$FeatureCreator@VFeature4540KBLayout@devio@@@devio, IFeature4540KBLayout@devio
+IIFeature4600Crown@devio : 
+Feature4600Crown@devio : Feature@devio, IFeature@devio, IIFeature@devio, IJobQueueAccess@devio, ?$Producer@VFeatureReport@IIFeature@devio@@@devio, ?$enable_shared_from_this@VFeature@devio@@@std, ?$FeatureCreator@VFeature4600Crown@devio@@@devio, IFeature4600Crown@devio, IIFeature4600Crown@devio, ?$Producer@VCrownEvent@IIFeature4600Crown@devio@@@devio
+IIFeature4610MultiRoller@devio : 
+Feature4610MultiRoller@devio : Feature@devio, IFeature@devio, IIFeature@devio, IJobQueueAccess@devio, ?$Producer@VFeatureReport@IIFeature@devio@@@devio, ?$enable_shared_from_this@VFeature@devio@@@std, ?$FeatureCreator@VFeature4610MultiRoller@devio@@@devio, IFeature4610MultiRoller@devio, IIFeature4610MultiRoller@devio, ?$Producer@VRotationEvent@IIFeature4610MultiRoller@devio@@@devio
+IIFeature6010Gestures@devio : 
+Feature6010Gestures@devio : Feature@devio, IFeature@devio, IIFeature@devio, IJobQueueAccess@devio, ?$Producer@VFeatureReport@IIFeature@devio@@@devio, ?$enable_shared_from_this@VFeature@devio@@@std, ?$FeatureCreator@VFeature6010Gestures@devio@@@devio, IFeature6010Gestures@devio, IIFeature6010Gestures@devio, ?$Producer@VReport@IIFeature6010Gestures@devio@@@devio
+IIFeature6012Gestures@devio : 
+Feature6012Gestures@devio : Feature@devio, IFeature@devio, IIFeature@devio, IJobQueueAccess@devio, ?$Producer@VFeatureReport@IIFeature@devio@@@devio, ?$enable_shared_from_this@VFeature@devio@@@std, ?$FeatureCreator@VFeature6012Gestures@devio@@@devio, IFeature6012Gestures@devio, IIFeature6012Gestures@devio, ?$Producer@VReport@IIFeature6012Gestures@devio@@@devio
+IIFeature6100TouchPadRawXY@devio : 
+Feature6100TouchPadRawXY@devio : Feature@devio, IFeature@devio, IIFeature@devio, IJobQueueAccess@devio, ?$Producer@VFeatureReport@IIFeature@devio@@@devio, ?$enable_shared_from_this@VFeature@devio@@@std, ?$FeatureCreator@VFeature6100TouchPadRawXY@devio@@@devio, IFeature6100TouchPadRawXY@devio, IIFeature6100TouchPadRawXY@devio, ?$Producer@VReport@IIFeature6100TouchPadRawXY@devio@@@devio
+IIFeature6500Gestures@devio : 
+Feature6500Gestures@devio : Feature@devio, IFeature@devio, IIFeature@devio, IJobQueueAccess@devio, ?$Producer@VFeatureReport@IIFeature@devio@@@devio, ?$enable_shared_from_this@VFeature@devio@@@std, ?$FeatureCreator@VFeature6500Gestures@devio@@@devio, IFeature6500Gestures@devio, IIFeature6500Gestures@devio, ?$Producer@VReport@IIFeature6500Gestures@devio@@@devio
+IIFeature6501Gestures@devio : 
+Feature6501Gestures@devio : Feature@devio, IFeature@devio, IIFeature@devio, IJobQueueAccess@devio, ?$Producer@VFeatureReport@IIFeature@devio@@@devio, ?$enable_shared_from_this@VFeature@devio@@@std, ?$FeatureCreator@VFeature6501Gestures@devio@@@devio, IFeature6501Gestures@devio, IIFeature6501Gestures@devio, ?$Producer@VGestureReport@IIFeature6501Gestures@devio@@@devio
+IIFeature8010Gkey@devio : 
+Feature8010Gkey@devio : Feature@devio, IFeature@devio, IIFeature@devio, IJobQueueAccess@devio, ?$Producer@VFeatureReport@IIFeature@devio@@@devio, ?$enable_shared_from_this@VFeature@devio@@@std, ?$FeatureCreator@VFeature8010Gkey@devio@@@devio, IFeature8010Gkey@devio, IIFeature8010Gkey@devio, ?$Producer@VReport@IIFeature8010Gkey@devio@@@devio
+IIFeature8020Mkeys@devio : 
+Feature8020Mkeys@devio : Feature@devio, IFeature@devio, IIFeature@devio, IJobQueueAccess@devio, ?$Producer@VFeatureReport@IIFeature@devio@@@devio, ?$enable_shared_from_this@VFeature@devio@@@std, ?$FeatureCreator@VFeature8020Mkeys@devio@@@devio, IFeature8020Mkeys@devio, IIFeature8020Mkeys@devio, ?$Producer@VReport@IIFeature8020Mkeys@devio@@@devio
+IIFeature8030MR@devio : 
+Feature8030MR@devio : Feature@devio, IFeature@devio, IIFeature@devio, IJobQueueAccess@devio, ?$Producer@VFeatureReport@IIFeature@devio@@@devio, ?$enable_shared_from_this@VFeature@devio@@@std, ?$FeatureCreator@VFeature8030MR@devio@@@devio, IFeature8030MR@devio, IIFeature8030MR@devio, ?$Producer@VReport@IIFeature8030MR@devio@@@devio
+IIFeature8040BrightnessControl@devio : 
+Feature8040BrightnessControl@devio : Feature@devio, IFeature@devio, IIFeature@devio, IJobQueueAccess@devio, ?$Producer@VFeatureReport@IIFeature@devio@@@devio, ?$enable_shared_from_this@VFeature@devio@@@std, ?$FeatureCreator@VFeature8040BrightnessControl@devio@@@devio, IFeature8040BrightnessControl@devio, IIFeature8040BrightnessControl@devio, ?$Producer@VReport@IIFeature8040BrightnessControl@devio@@@devio
+Feature8060ReportRate@devio : Feature@devio, IFeature@devio, IIFeature@devio, IJobQueueAccess@devio, ?$Producer@VFeatureReport@IIFeature@devio@@@devio, ?$enable_shared_from_this@VFeature@devio@@@std, ?$FeatureCreator@VFeature8060ReportRate@devio@@@devio, IFeature8060ReportRate@devio
+IIFeature8061ExtendedAdjustableReportRate@devio : 
+Feature8061ExtendedAdjustableReportRate@devio : Feature@devio, IFeature@devio, IIFeature@devio, IJobQueueAccess@devio, ?$Producer@VFeatureReport@IIFeature@devio@@@devio, ?$enable_shared_from_this@VFeature@devio@@@std, ?$FeatureCreator@VFeature8061ExtendedAdjustableReportRate@devio@@@devio, IFeature8061ExtendedAdjustableReportRate@devio, IIFeature8061ExtendedAdjustableReportRate@devio, ?$Producer@VEvent@IIFeature8061ExtendedAdjustableReportRate@devio@@@devio
+IIFeature8070ColorLEDEffects@devio : 
+Feature8070ColorLEDEffects@devio : Feature@devio, IFeature@devio, IIFeature@devio, IJobQueueAccess@devio, ?$Producer@VFeatureReport@IIFeature@devio@@@devio, ?$enable_shared_from_this@VFeature@devio@@@std, ?$FeatureCreator@VFeature8070ColorLEDEffects@devio@@@devio, IFeature8070ColorLEDEffects@devio, IIFeature8070ColorLEDEffects@devio, ?$Producer@VReport@IIFeature8070ColorLEDEffects@devio@@@devio
+IIFeature8071RGBEffects@devio : 
+Feature8071RGBEffects@devio : Feature@devio, IFeature@devio, IIFeature@devio, IJobQueueAccess@devio, ?$Producer@VFeatureReport@IIFeature@devio@@@devio, ?$enable_shared_from_this@VFeature@devio@@@std, ?$FeatureCreator@VFeature8071RGBEffects@devio@@@devio, IFeature8071RGBEffects@devio, IIFeature8071RGBEffects@devio, ?$Producer@VReport@IIFeature8071RGBEffects@devio@@@devio
+IIFeature807ARpmIndicator@devio : 
+Feature807ARpmIndicator@devio : Feature@devio, IFeature@devio, IIFeature@devio, IJobQueueAccess@devio, ?$Producer@VFeatureReport@IIFeature@devio@@@devio, ?$enable_shared_from_this@VFeature@devio@@@std, ?$FeatureCreator@VFeature807ARpmIndicator@devio@@@devio, IFeature807ARpmIndicator@devio, IIFeature807ARpmIndicator@devio, ?$Producer@VReport@IIFeature807ARpmIndicator@devio@@@devio
+Feature807BRpmLedPattern@devio : Feature@devio, IFeature@devio, IIFeature@devio, IJobQueueAccess@devio, ?$Producer@VFeatureReport@IIFeature@devio@@@devio, ?$enable_shared_from_this@VFeature@devio@@@std, ?$FeatureCreator@VFeature807BRpmLedPattern@devio@@@devio, IFeature807BRpmLedPattern@devio, IIFeature807BRpmLedPattern@devio
+Feature8080PerKeyLighting@devio : Feature@devio, IFeature@devio, IIFeature@devio, IJobQueueAccess@devio, ?$Producer@VFeatureReport@IIFeature@devio@@@devio, ?$enable_shared_from_this@VFeature@devio@@@std, ?$FeatureCreator@VFeature8080PerKeyLighting@devio@@@devio, IFeature8080PerKeyLighting@devio
+Feature8081PerKeyLighting@devio : Feature@devio, IFeature@devio, IIFeature@devio, IJobQueueAccess@devio, ?$Producer@VFeatureReport@IIFeature@devio@@@devio, ?$enable_shared_from_this@VFeature@devio@@@std, ?$FeatureCreator@VFeature8081PerKeyLighting@devio@@@devio, IFeature8081PerKeyLighting@devio
+Feature8088MultiLightbar@devio : Feature@devio, IFeature@devio, IIFeature@devio, IJobQueueAccess@devio, ?$Producer@VFeatureReport@IIFeature@devio@@@devio, ?$enable_shared_from_this@VFeature@devio@@@std, ?$FeatureCreator@VFeature8088MultiLightbar@devio@@@devio, IFeature8088MultiLightbar@devio
+Feature80A3LegacyAxisResponseCurve@devio : Feature@devio, IFeature@devio, IIFeature@devio, IJobQueueAccess@devio, ?$Producer@VFeatureReport@IIFeature@devio@@@devio, ?$enable_shared_from_this@VFeature@devio@@@std, ?$FeatureCreator@VFeature80A3LegacyAxisResponseCurve@devio@@@devio, IFeature80A3LegacyAxisResponseCurve@devio
+IIFeature80A4AxisResponseCurve@devio : 
+Feature80A4AxisResponseCurve@devio : Feature@devio, IFeature@devio, IIFeature@devio, IJobQueueAccess@devio, ?$Producer@VFeatureReport@IIFeature@devio@@@devio, ?$enable_shared_from_this@VFeature@devio@@@std, ?$FeatureCreator@VFeature80A4AxisResponseCurve@devio@@@devio, IFeature80A4AxisResponseCurve@devio, IIFeature80A4AxisResponseCurve@devio, ?$Producer@VEvent@IIFeature80A4AxisResponseCurve@devio@@@devio
+IIFeature8090ModeStatus@devio : 
+Feature8090ModeStatus@devio : Feature@devio, IFeature@devio, IIFeature@devio, IJobQueueAccess@devio, ?$Producer@VFeatureReport@IIFeature@devio@@@devio, ?$enable_shared_from_this@VFeature@devio@@@std, ?$FeatureCreator@VFeature8090ModeStatus@devio@@@devio, IFeature8090ModeStatus@devio, IIFeature8090ModeStatus@devio, ?$Producer@VReport@IIFeature8090ModeStatus@devio@@@devio
+IIFeature80D0CombinedPedals@devio : 
+Feature80D0CombinedPedals@devio : Feature@devio, IFeature@devio, IIFeature@devio, IJobQueueAccess@devio, ?$Producer@VFeatureReport@IIFeature@devio@@@devio, ?$enable_shared_from_this@VFeature@devio@@@std, ?$FeatureCreator@VFeature80D0CombinedPedals@devio@@@devio, IFeature80D0CombinedPedals@devio, IIFeature80D0CombinedPedals@devio, ?$Producer@VEvent@IIFeature80D0CombinedPedals@devio@@@devio
+IIFeature8100OnboardProfiles@devio : 
+Feature8100OnboardProfiles@devio : Feature@devio, IFeature@devio, IIFeature@devio, IJobQueueAccess@devio, ?$Producer@VFeatureReport@IIFeature@devio@@@devio, ?$enable_shared_from_this@VFeature@devio@@@std, ?$FeatureCreator@VFeature8100OnboardProfiles@devio@@@devio, IFeature8100OnboardProfiles@devio, IIFeature8100OnboardProfiles@devio, ?$Producer@VReport@IIFeature8100OnboardProfiles@devio@@@devio
+IIFeature8110MouseButtonSpy@devio : 
+Feature8110MouseButtonSpy@devio : Feature@devio, IFeature@devio, IIFeature@devio, IJobQueueAccess@devio, ?$Producer@VFeatureReport@IIFeature@devio@@@devio, ?$enable_shared_from_this@VFeature@devio@@@std, ?$FeatureCreator@VFeature8110MouseButtonSpy@devio@@@devio, IFeature8110MouseButtonSpy@devio, IIFeature8110MouseButtonSpy@devio, ?$Producer@VReport@IIFeature8110MouseButtonSpy@devio@@@devio
+IIFeature8111LatencyMonitoring@devio : 
+Feature8111LatencyMonitoring@devio : Feature@devio, IFeature@devio, IIFeature@devio, IJobQueueAccess@devio, ?$Producer@VFeatureReport@IIFeature@devio@@@devio, ?$enable_shared_from_this@VFeature@devio@@@std, ?$FeatureCreator@VFeature8111LatencyMonitoring@devio@@@devio, IFeature8111LatencyMonitoring@devio, IIFeature8111LatencyMonitoring@devio, ?$Producer@VReport@IIFeature8111LatencyMonitoring@devio@@@devio
+IIFeature8120GamingAttachments@devio : 
+Feature8120GamingAttachments@devio : Feature@devio, IFeature@devio, IIFeature@devio, IJobQueueAccess@devio, ?$Producer@VFeatureReport@IIFeature@devio@@@devio, ?$enable_shared_from_this@VFeature@devio@@@std, ?$FeatureCreator@VFeature8120GamingAttachments@devio@@@devio, IFeature8120GamingAttachments@devio, IIFeature8120GamingAttachments@devio, ?$Producer@VReport@IIFeature8120GamingAttachments@devio@@@devio
+IIFeature8123ForceFeedback@devio : 
+Feature8123ForceFeedback@devio : Feature@devio, IFeature@devio, IIFeature@devio, IJobQueueAccess@devio, ?$Producer@VFeatureReport@IIFeature@devio@@@devio, ?$enable_shared_from_this@VFeature@devio@@@std, ?$FeatureCreator@VFeature8123ForceFeedback@devio@@@devio, IFeature8123ForceFeedback@devio, IIFeature8123ForceFeedback@devio, ?$Producer@VForceNotification@IIFeature8123ForceFeedback@devio@@@devio
+IIFeature8127DualClutch@devio : 
+Feature8127DualClutch@devio : Feature@devio, IFeature@devio, IIFeature@devio, IJobQueueAccess@devio, ?$Producer@VFeatureReport@IIFeature@devio@@@devio, ?$enable_shared_from_this@VFeature@devio@@@std, ?$FeatureCreator@VFeature8127DualClutch@devio@@@devio, IFeature8127DualClutch@devio, IIFeature8127DualClutch@devio, ?$Producer@VReport@IIFeature8127DualClutch@devio@@@devio
+Feature812cWheelCenterPosition@devio : Feature@devio, IFeature@devio, IIFeature@devio, IJobQueueAccess@devio, ?$Producer@VFeatureReport@IIFeature@devio@@@devio, ?$enable_shared_from_this@VFeature@devio@@@std, ?$FeatureCreator@VFeature812cWheelCenterPosition@devio@@@devio, IFeature812cWheelCenterPosition@devio, IIFeature812cWheelCenterPosition@devio
+Feature8130DisplayGameData@devio : Feature@devio, IFeature@devio, IIFeature@devio, IJobQueueAccess@devio, ?$Producer@VFeatureReport@IIFeature@devio@@@devio, ?$enable_shared_from_this@VFeature@devio@@@std, ?$FeatureCreator@VFeature8130DisplayGameData@devio@@@devio, IFeature8130DisplayGameData@devio, IIFeature8130DisplayGameData@devio
+IIFeature8131CenterSpring@devio : 
+Feature8131CenterSpring@devio : Feature@devio, IFeature@devio, IIFeature@devio, IJobQueueAccess@devio, ?$Producer@VFeatureReport@IIFeature@devio@@@devio, ?$enable_shared_from_this@VFeature@devio@@@std, ?$FeatureCreator@VFeature8131CenterSpring@devio@@@devio, IFeature8131CenterSpring@devio, IIFeature8131CenterSpring@devio, ?$Producer@VEvent@IIFeature8131CenterSpring@devio@@@devio
+IIFeature8133GlobalDamping@devio : 
+Feature8133GlobalDamping@devio : Feature@devio, IFeature@devio, IIFeature@devio, IJobQueueAccess@devio, ?$Producer@VFeatureReport@IIFeature@devio@@@devio, ?$enable_shared_from_this@VFeature@devio@@@std, ?$FeatureCreator@VFeature8133GlobalDamping@devio@@@devio, IFeature8133GlobalDamping@devio, IIFeature8133GlobalDamping@devio, ?$Producer@VEvent@IIFeature8133GlobalDamping@devio@@@devio
+IIFeature8132AxisMapping@devio : 
+Feature8132AxisMapping@devio : Feature@devio, IFeature@devio, IIFeature@devio, IJobQueueAccess@devio, ?$Producer@VFeatureReport@IIFeature@devio@@@devio, ?$enable_shared_from_this@VFeature@devio@@@std, ?$FeatureCreator@VFeature8132AxisMapping@devio@@@devio, IFeature8132AxisMapping@devio, IIFeature8132AxisMapping@devio, ?$Producer@VEvent@IIFeature8132AxisMapping@devio@@@devio
+IIFeature8134BrakeForce@devio : 
+Feature8134BrakeForce@devio : Feature@devio, IFeature@devio, IIFeature@devio, IJobQueueAccess@devio, ?$Producer@VFeatureReport@IIFeature@devio@@@devio, ?$enable_shared_from_this@VFeature@devio@@@std, ?$FeatureCreator@VFeature8134BrakeForce@devio@@@devio, IFeature8134BrakeForce@devio, IIFeature8134BrakeForce@devio, ?$Producer@VEvent@IIFeature8134BrakeForce@devio@@@devio
+Feature8135PedalStatus@devio : Feature@devio, IFeature@devio, IIFeature@devio, IJobQueueAccess@devio, ?$Producer@VFeatureReport@IIFeature@devio@@@devio, ?$enable_shared_from_this@VFeature@devio@@@std, ?$FeatureCreator@VFeature8135PedalStatus@devio@@@devio, IFeature8135PedalStatus@devio, IIFeature8135PedalStatus@devio
+IIFeature8136TorqueLimit@devio : 
+Feature8136TorqueLimit@devio : Feature@devio, IFeature@devio, IIFeature@devio, IJobQueueAccess@devio, ?$Producer@VFeatureReport@IIFeature@devio@@@devio, ?$enable_shared_from_this@VFeature@devio@@@std, ?$FeatureCreator@VFeature8136TorqueLimit@devio@@@devio, IFeature8136TorqueLimit@devio, IIFeature8136TorqueLimit@devio, ?$Producer@VEvent@IIFeature8136TorqueLimit@devio@@@devio
+IIFeature8137ConfigurationProfiles@devio : 
+Feature8137ConfigurationProfiles@devio : Feature@devio, IFeature@devio, IIFeature@devio, IJobQueueAccess@devio, ?$Producer@VFeatureReport@IIFeature@devio@@@devio, ?$enable_shared_from_this@VFeature@devio@@@std, ?$FeatureCreator@VFeature8137ConfigurationProfiles@devio@@@devio, IFeature8137ConfigurationProfiles@devio, IIFeature8137ConfigurationProfiles@devio, ?$Producer@VEvent@IIFeature8137ConfigurationProfiles@devio@@@devio
+IIFeature8138OperatingRange@devio : 
+Feature8138OperatingRange@devio : Feature@devio, IFeature@devio, IIFeature@devio, IJobQueueAccess@devio, ?$Producer@VFeatureReport@IIFeature@devio@@@devio, ?$enable_shared_from_this@VFeature@devio@@@std, ?$FeatureCreator@VFeature8138OperatingRange@devio@@@devio, IFeature8138OperatingRange@devio, IIFeature8138OperatingRange@devio, ?$Producer@VEvent@IIFeature8138OperatingRange@devio@@@devio
+IIFeature8139TrueForce@devio : 
+Feature8139TrueForce@devio : Feature@devio, IFeature@devio, IIFeature@devio, IJobQueueAccess@devio, ?$Producer@VFeatureReport@IIFeature@devio@@@devio, ?$enable_shared_from_this@VFeature@devio@@@std, ?$FeatureCreator@VFeature8139TrueForce@devio@@@devio, IFeature8139TrueForce@devio, IIFeature8139TrueForce@devio, ?$Producer@VEvent@IIFeature8139TrueForce@devio@@@devio
+IIFeature8300Sidetone@devio : 
+Feature8300Sidetone@devio : Feature@devio, IFeature@devio, IIFeature@devio, IJobQueueAccess@devio, ?$Producer@VFeatureReport@IIFeature@devio@@@devio, ?$enable_shared_from_this@VFeature@devio@@@std, ?$FeatureCreator@VFeature8300Sidetone@devio@@@devio, IFeature8300Sidetone@devio, IIFeature8300Sidetone@devio, ?$Producer@VReport@IIFeature8300Sidetone@devio@@@devio
+IIFeature8305BassTone@devio : 
+Feature8305BassTone@devio : Feature@devio, IFeature@devio, IIFeature@devio, IJobQueueAccess@devio, ?$Producer@VFeatureReport@IIFeature@devio@@@devio, ?$enable_shared_from_this@VFeature@devio@@@std, ?$FeatureCreator@VFeature8305BassTone@devio@@@devio, IFeature8305BassTone@devio, IIFeature8305BassTone@devio, ?$Producer@VReport@IIFeature8305BassTone@devio@@@devio
+Feature8310Equalizer@devio : Feature@devio, IFeature@devio, IIFeature@devio, IJobQueueAccess@devio, ?$Producer@VFeatureReport@IIFeature@devio@@@devio, ?$enable_shared_from_this@VFeature@devio@@@std, ?$FeatureCreator@VFeature8310Equalizer@devio@@@devio, IFeature8310Equalizer@devio
+IIFeature8320JackDetection@devio : 
+Feature8320JackDetection@devio : Feature@devio, IFeature@devio, IIFeature@devio, IJobQueueAccess@devio, ?$Producer@VFeatureReport@IIFeature@devio@@@devio, ?$enable_shared_from_this@VFeature@devio@@@std, ?$FeatureCreator@VFeature8320JackDetection@devio@@@devio, IFeature8320JackDetection@devio, IIFeature8320JackDetection@devio, ?$Producer@VReport@IIFeature8320JackDetection@devio@@@devio
+IIFeature8330MicrophonePolarPattern@devio : 
+Feature8330MicrophonePolarPattern@devio : Feature@devio, IFeature@devio, IIFeature@devio, IJobQueueAccess@devio, ?$Producer@VFeatureReport@IIFeature@devio@@@devio, ?$enable_shared_from_this@VFeature@devio@@@std, ?$FeatureCreator@VFeature8330MicrophonePolarPattern@devio@@@devio, IFeature8330MicrophonePolarPattern@devio, IIFeature8330MicrophonePolarPattern@devio, ?$Producer@VReport@IIFeature8330MicrophonePolarPattern@devio@@@devio
+IIFeature8350MicrophoneBlendAdjust@devio : 
+Feature8350MicrophoneBlendAdjust@devio : Feature@devio, IFeature@devio, IIFeature@devio, IJobQueueAccess@devio, ?$Producer@VFeatureReport@IIFeature@devio@@@devio, ?$enable_shared_from_this@VFeature@devio@@@std, ?$FeatureCreator@VFeature8350MicrophoneBlendAdjust@devio@@@devio, IFeature8350MicrophoneBlendAdjust@devio, IIFeature8350MicrophoneBlendAdjust@devio, ?$Producer@VReport@IIFeature8350MicrophoneBlendAdjust@devio@@@devio
+IIFeature8360MicrophoneHeadphoneAdjust@devio : 
+Feature8360MicrophoneHeadphoneAdjust@devio : Feature@devio, IFeature@devio, IIFeature@devio, IJobQueueAccess@devio, ?$Producer@VFeatureReport@IIFeature@devio@@@devio, ?$enable_shared_from_this@VFeature@devio@@@std, ?$FeatureCreator@VFeature8360MicrophoneHeadphoneAdjust@devio@@@devio, IFeature8360MicrophoneHeadphoneAdjust@devio, IIFeature8360MicrophoneHeadphoneAdjust@devio, ?$Producer@VReport@IIFeature8360MicrophoneHeadphoneAdjust@devio@@@devio
+IIFeature8370MicrophoneGainAdjust@devio : 
+Feature8370MicrophoneGainAdjust@devio : Feature@devio, IFeature@devio, IIFeature@devio, IJobQueueAccess@devio, ?$Producer@VFeatureReport@IIFeature@devio@@@devio, ?$enable_shared_from_this@VFeature@devio@@@std, ?$FeatureCreator@VFeature8370MicrophoneGainAdjust@devio@@@devio, IFeature8370MicrophoneGainAdjust@devio, IIFeature8370MicrophoneGainAdjust@devio, ?$Producer@VReport@IIFeature8370MicrophoneGainAdjust@devio@@@devio
+IIFeature9001TestPMW3816@devio : 
+Feature9001TestPMW3816@devio : Feature@devio, IFeature@devio, IIFeature@devio, IJobQueueAccess@devio, ?$Producer@VFeatureReport@IIFeature@devio@@@devio, ?$enable_shared_from_this@VFeature@devio@@@std, ?$FeatureCreator@VFeature9001TestPMW3816@devio@@@devio, IFeature9001TestPMW3816@devio, IIFeature9001TestPMW3816@devio, ?$Producer@VEvent@IIFeature9001TestPMW3816@devio@@@devio
+Feature1A00PresenterControl@devio : Feature@devio, IFeature@devio, IIFeature@devio, IJobQueueAccess@devio, ?$Producer@VFeatureReport@IIFeature@devio@@@devio, ?$enable_shared_from_this@VFeature@devio@@@std, ?$FeatureCreator@VFeature1A00PresenterControl@devio@@@devio, IFeature1A00PresenterControl@devio
+IIFeature40A3FnInversion@devio : 
+Feature40A3FnInversion@devio : Feature@devio, IFeature@devio, IIFeature@devio, IJobQueueAccess@devio, ?$Producer@VFeatureReport@IIFeature@devio@@@devio, ?$enable_shared_from_this@VFeature@devio@@@std, ?$FeatureCreator@VFeature40A3FnInversion@devio@@@devio, IFeature40A3FnInversion@devio, IIFeature40A3FnInversion@devio, ?$Producer@VReport@IIFeature40A3FnInversion@devio@@@devio
+Feature1805OOBState@devio : Feature@devio, IFeature@devio, IIFeature@devio, IJobQueueAccess@devio, ?$Producer@VFeatureReport@IIFeature@devio@@@devio, ?$enable_shared_from_this@VFeature@devio@@@std, ?$FeatureCreator@VFeature1805OOBState@devio@@@devio, IFeature1805OOBState@devio
+IIFeature1A013DSensor@devio : 
+Feature1A013DSensor@devio : Feature@devio, IFeature@devio, IIFeature@devio, IJobQueueAccess@devio, ?$Producer@VFeatureReport@IIFeature@devio@@@devio, ?$enable_shared_from_this@VFeature@devio@@@std, ?$FeatureCreator@VFeature1A013DSensor@devio@@@devio, IFeature1A013DSensor@devio, IIFeature1A013DSensor@devio, ?$Producer@VRawXYZReport@IIFeature1A013DSensor@devio@@@devio, ?$Producer@VNotif1Report@IIFeature1A013DSensor@devio@@@devio, ?$Producer@VNotif2Report@IIFeature1A013DSensor@devio@@@devio
+Feature1816BleProPrepairing@devio : Feature@devio, IFeature@devio, IIFeature@devio, IJobQueueAccess@devio, ?$Producer@VFeatureReport@IIFeature@devio@@@devio, ?$enable_shared_from_this@VFeature@devio@@@std, ?$FeatureCreator@VFeature1816BleProPrepairing@devio@@@devio, IFeature1816BleProPrepairing@devio
+IIFeature0002EngTest@devio : 
+Feature0002EngTest@devio : Feature@devio, IFeature@devio, IIFeature@devio, IJobQueueAccess@devio, ?$Producer@VFeatureReport@IIFeature@devio@@@devio, ?$enable_shared_from_this@VFeature@devio@@@std, ?$FeatureCreator@VFeature0002EngTest@devio@@@devio, IFeature0002EngTest@devio, IIFeature0002EngTest@devio
+IIFeature0003CentPPBridge@devio : 
+Feature0003CentPPBridge@devio : Feature@devio, IFeature@devio, IIFeature@devio, IJobQueueAccess@devio, ?$Producer@VFeatureReport@IIFeature@devio@@@devio, ?$enable_shared_from_this@VFeature@devio@@@std, ?$FeatureCreator@VFeature0003CentPPBridge@devio@@@devio, IFeature0003CentPPBridge@devio, IIFeature0003CentPPBridge@devio, ?$Producer@VConnectionStateChangedEvent@IIFeature0003CentPPBridge@devio@@@devio, ?$Producer@VMessageEvent@IIFeature0003CentPPBridge@devio@@@devio, ?$Subscriber@VReenumerate@IIAccessoryBus@devio@@@devio, Reenumerate@IIAccessoryBus@devio
+Feature0100DeviceInfo@devio : Feature@devio, IFeature@devio, IIFeature@devio, IJobQueueAccess@devio, ?$Producer@VFeatureReport@IIFeature@devio@@@devio, ?$enable_shared_from_this@VFeature@devio@@@std, ?$FeatureCreator@VFeature0100DeviceInfo@devio@@@devio, IFeature0100DeviceInfo@devio
+IIFeature0101DeviceName@devio : 
+Feature0101DeviceName@devio : Feature@devio, IFeature@devio, IIFeature@devio, IJobQueueAccess@devio, ?$Producer@VFeatureReport@IIFeature@devio@@@devio, ?$enable_shared_from_this@VFeature@devio@@@std, ?$FeatureCreator@VFeature0101DeviceName@devio@@@devio, IFeature0101DeviceName@devio, IIFeature0101DeviceName@devio, ?$Producer@VEvent@IIFeature0101DeviceName@devio@@@devio
+IIFeature0103Memfault@devio : 
+Feature0103Memfault@devio : Feature@devio, IFeature@devio, IIFeature@devio, IJobQueueAccess@devio, ?$Producer@VFeatureReport@IIFeature@devio@@@devio, ?$enable_shared_from_this@VFeature@devio@@@std, ?$FeatureCreator@VFeature0103Memfault@devio@@@devio, IFeature0103Memfault@devio, IIFeature0103Memfault@devio, ?$Producer@VEvent@IIFeature0103Memfault@devio@@@devio
+IIFeature0104BatterySOC@devio : 
+Feature0104BatterySOC@devio : Feature@devio, IFeature@devio, IIFeature@devio, IJobQueueAccess@devio, ?$Producer@VFeatureReport@IIFeature@devio@@@devio, ?$enable_shared_from_this@VFeature@devio@@@std, ?$FeatureCreator@VFeature0104BatterySOC@devio@@@devio, IFeature0104BatterySOC@devio, IIFeature0104BatterySOC@devio, ?$Producer@VEvent@IIFeature0104BatterySOC@devio@@@devio
+IIFeature0305BtHostInfo@devio : 
+Feature0305BtHostInfo@devio : Feature@devio, IFeature@devio, IIFeature@devio, IJobQueueAccess@devio, ?$Producer@VFeatureReport@IIFeature@devio@@@devio, ?$enable_shared_from_this@VFeature@devio@@@std, ?$FeatureCreator@VFeature0305BtHostInfo@devio@@@devio, IFeature0305BtHostInfo@devio, IIFeature0305BtHostInfo@devio, ?$Producer@VBtHostConnectionEvent@IIFeature0305BtHostInfo@devio@@@devio
+IIFeature0309LightSpeedPairing@devio : 
+Feature0309LightSpeedPairing@devio : Feature@devio, IFeature@devio, IIFeature@devio, IJobQueueAccess@devio, ?$Producer@VFeatureReport@IIFeature@devio@@@devio, ?$enable_shared_from_this@VFeature@devio@@@std, ?$FeatureCreator@VFeature0309LightSpeedPairing@devio@@@devio, IFeature0309LightSpeedPairing@devio, IIFeature0309LightSpeedPairing@devio, ?$Producer@VEvent@IIFeature0309LightSpeedPairing@devio@@@devio
+IIFeature030ABTGamingMode@devio : 
+Feature030ABTGamingMode@devio : Feature@devio, IFeature@devio, IIFeature@devio, IJobQueueAccess@devio, ?$Producer@VFeatureReport@IIFeature@devio@@@devio, ?$enable_shared_from_this@VFeature@devio@@@std, ?$FeatureCreator@VFeature030ABTGamingMode@devio@@@devio, IFeature030ABTGamingMode@devio, IIFeature030ABTGamingMode@devio, ?$Producer@VReport@IIFeature030ABTGamingMode@devio@@@devio
+IIFeature0631TifaDoNotDisturb@devio : 
+Feature0631TifaDoNotDisturb@devio : Feature@devio, IFeature@devio, IIFeature@devio, IJobQueueAccess@devio, ?$Producer@VFeatureReport@IIFeature@devio@@@devio, ?$enable_shared_from_this@VFeature@devio@@@std, ?$FeatureCreator@VFeature0631TifaDoNotDisturb@devio@@@devio, IFeature0631TifaDoNotDisturb@devio, IIFeature0631TifaDoNotDisturb@devio, ?$Producer@VReport@IIFeature0631TifaDoNotDisturb@devio@@@devio
+IIFeature0700FitsMolding@devio : 
+Feature0700FitsMolding@devio : Feature@devio, IFeature@devio, IIFeature@devio, IJobQueueAccess@devio, ?$Producer@VFeatureReport@IIFeature@devio@@@devio, ?$enable_shared_from_this@VFeature@devio@@@std, ?$FeatureCreator@VFeature0700FitsMolding@devio@@@devio, IFeature0700FitsMolding@devio, IIFeature0700FitsMolding@devio, ?$Producer@VMoldingHaltEvent@IIFeature0700FitsMolding@devio@@@devio
+IIFeature0701TWBudsTapControl@devio : 
+Feature0701TWBudsTapControl@devio : Feature@devio, IFeature@devio, IIFeature@devio, IJobQueueAccess@devio, ?$Producer@VFeatureReport@IIFeature@devio@@@devio, ?$enable_shared_from_this@VFeature@devio@@@std, ?$FeatureCreator@VFeature0701TWBudsTapControl@devio@@@devio, IFeature0701TWBudsTapControl@devio, IIFeature0701TWBudsTapControl@devio, ?$Producer@VTapDetected@IIFeature0701TWBudsTapControl@devio@@@devio
+IExecutor@devio : 
+job_queue_impl@devio : IExecutor@devio, ?$enable_shared_from_this@Vjob_queue_impl@devio@@@std
+immediate_impl@devio : IExecutor@devio
+DeviceManager@devio : IDeviceManager@devio, IIDeviceManager@devio, IJobQueueAccess@devio, ?$Producer@VArrivalRemoval@IIDeviceManager@devio@@@devio, ?$Producer@VActiveChanged@IIDeviceManager@devio@@@devio, ?$Producer@VConfigChanged@IIDeviceManager@devio@@@devio, ?$Producer@VUnreportedError@IIDeviceManager@devio@@@devio, ?$Producer@VSentryEvent@IIDeviceManager@devio@@@devio, ?$Subscriber@VPlugUnplug@IIHardwareBus@devio@@@devio, PlugUnplug@IIHardwareBus@devio, ?$Subscriber@VActiveChanged@IIDeviceManager@devio@@@devio, ActiveChanged@IIDeviceManager@devio, ?$Subscriber@VConfigChanged@IIDeviceManager@devio@@@devio, ConfigChanged@IIDeviceManager@devio, ?$Subscriber@VTimerEvent@IITimer@devio@@@devio, TimerEvent@IITimer@devio, ?$Subscriber@VAttributeChange@IIDevice@devio@@@devio, AttributeChange@IIDevice@devio, ?$enable_shared_from_this@VDeviceManager@devio@@@std
+weak_executor@devio : safe_executor@devio, executor@devio, continuable@devio
+IIHardwareBus@devio : 
+IIAccessoryBus@devio : 
+IReceiver@devio : IIReceiver@devio, ?$Producer@VBleProDiscovery@IIReceiver@devio@@@devio, ?$Producer@VBleProPairing@IIReceiver@devio@@@devio, ?$Producer@VDfuControlTimeout@IIReceiver@devio@@@devio, ?$Producer@VLockingChange@IIReceiver@devio@@@devio, ?$Producer@VRegisterZeroOverwritten@IIReceiver@devio@@@devio
+IIReceiver@devio : 
+ReceiverStub@devio : IReceiver@devio, IIReceiver@devio, ?$Producer@VBleProDiscovery@IIReceiver@devio@@@devio, ?$Producer@VBleProPairing@IIReceiver@devio@@@devio, ?$Producer@VDfuControlTimeout@IIReceiver@devio@@@devio, ?$Producer@VLockingChange@IIReceiver@devio@@@devio, ?$Producer@VRegisterZeroOverwritten@IIReceiver@devio@@@devio
+IIDevice@devio : 
+IITimer@devio : 
+Timer@devio : ITimer@devio, IITimer@devio, ?$Producer@VTimerEvent@IITimer@devio@@@devio, ?$enable_shared_from_this@VTimer@devio@@@std
+PairingBus@devio : IHardwareBus@devio, IIHardwareBus@devio, IJobQueueAccess@devio, ?$Producer@VPlugUnplug@IIHardwareBus@devio@@@devio, ?$Subscriber@VPlugUnplug@IIHardwareBus@devio@@@devio, PlugUnplug@IIHardwareBus@devio, ?$Subscriber@VRadioArrivalRemovalExternal@IIBluetoothBus@devio@@@devio, RadioArrivalRemovalExternal@IIBluetoothBus@devio, ?$enable_shared_from_this@VPairingBus@devio@@@std
+CombinerBus@devio : IHardwareBus@devio, IIHardwareBus@devio, IJobQueueAccess@devio, ?$Producer@VPlugUnplug@IIHardwareBus@devio@@@devio, ?$Subscriber@VPlugUnplug@IIHardwareBus@devio@@@devio, PlugUnplug@IIHardwareBus@devio, ?$enable_shared_from_this@VCombinerBus@devio@@@std
+IIHardwareDevice@devio : 
+CenturionTransport@devio : AdapterDevice@devio, IHardwareDevice@devio, IIHardwareDevice@devio, IJobQueueAccess@devio, ?$Producer@VFastDisconnect@IIHardwareDevice@devio@@@devio, ?$Producer@VConnect@IIHardwareDevice@devio@@@devio, ?$Producer@VRead@IIHardwareDevice@devio@@@devio, ?$Producer@VWrite@IIHardwareDevice@devio@@@devio, ?$Subscriber@VFastDisconnect@IIHardwareDevice@devio@@@devio, FastDisconnect@IIHardwareDevice@devio, ?$Subscriber@VConnect@IIHardwareDevice@devio@@@devio, Connect@IIHardwareDevice@devio, ?$Subscriber@VRead@IIHardwareDevice@devio@@@devio, Read@IIHardwareDevice@devio, ?$Subscriber@VWrite@IIHardwareDevice@devio@@@devio, Write@IIHardwareDevice@devio, ?$enable_shared_from_this@VAdapterDevice@devio@@@std
+AdapterDevice@devio : IHardwareDevice@devio, IIHardwareDevice@devio, IJobQueueAccess@devio, ?$Producer@VFastDisconnect@IIHardwareDevice@devio@@@devio, ?$Producer@VConnect@IIHardwareDevice@devio@@@devio, ?$Producer@VRead@IIHardwareDevice@devio@@@devio, ?$Producer@VWrite@IIHardwareDevice@devio@@@devio, ?$Subscriber@VFastDisconnect@IIHardwareDevice@devio@@@devio, FastDisconnect@IIHardwareDevice@devio, ?$Subscriber@VConnect@IIHardwareDevice@devio@@@devio, Connect@IIHardwareDevice@devio, ?$Subscriber@VRead@IIHardwareDevice@devio@@@devio, Read@IIHardwareDevice@devio, ?$Subscriber@VWrite@IIHardwareDevice@devio@@@devio, Write@IIHardwareDevice@devio, ?$enable_shared_from_this@VAdapterDevice@devio@@@std
+CenturionPacketLayer@devio : AdapterDevice@devio, IHardwareDevice@devio, IIHardwareDevice@devio, IJobQueueAccess@devio, ?$Producer@VFastDisconnect@IIHardwareDevice@devio@@@devio, ?$Producer@VConnect@IIHardwareDevice@devio@@@devio, ?$Producer@VRead@IIHardwareDevice@devio@@@devio, ?$Producer@VWrite@IIHardwareDevice@devio@@@devio, ?$Subscriber@VFastDisconnect@IIHardwareDevice@devio@@@devio, FastDisconnect@IIHardwareDevice@devio, ?$Subscriber@VConnect@IIHardwareDevice@devio@@@devio, Connect@IIHardwareDevice@devio, ?$Subscriber@VRead@IIHardwareDevice@devio@@@devio, Read@IIHardwareDevice@devio, ?$Subscriber@VWrite@IIHardwareDevice@devio@@@devio, Write@IIHardwareDevice@devio, ?$enable_shared_from_this@VAdapterDevice@devio@@@std
+weak_executor_impl@devio : IExecutor@devio
+Centurion0003SubdevicePlain@devio : AccessoryDevice@devio, IHardwareDevice@devio, IIHardwareDevice@devio, IJobQueueAccess@devio, ?$Producer@VFastDisconnect@IIHardwareDevice@devio@@@devio, ?$Producer@VConnect@IIHardwareDevice@devio@@@devio, ?$Producer@VRead@IIHardwareDevice@devio@@@devio, ?$Producer@VWrite@IIHardwareDevice@devio@@@devio, ?$enable_shared_from_this@VAccessoryDevice@devio@@@std, ?$Subscriber@VMessageEvent@IIFeature0003CentPPBridge@devio@@@devio, MessageEvent@IIFeature0003CentPPBridge@devio
+DeviceRequest@devio : IDeviceRequest@devio, IRequestControl@devio, ?$enable_shared_from_this@VDeviceRequest@devio@@@std
+IRequestControl@devio : 
+Feature0000CenturionRoot@devio : Feature0000Root@devio, Feature@devio, IFeature@devio, IIFeature@devio, IJobQueueAccess@devio, ?$Producer@VFeatureReport@IIFeature@devio@@@devio, ?$enable_shared_from_this@VFeature@devio@@@std, ?$FeatureCreator@VFeature0000Root@devio@@@devio, IFeature0000Root@devio, ?$FeatureCreator@VFeature0000CenturionRoot@devio@@@devio
+Feature0001CenturionFeatureSet@devio : Feature0001FeatureSet@devio, Feature@devio, IFeature@devio, IIFeature@devio, IJobQueueAccess@devio, ?$Producer@VFeatureReport@IIFeature@devio@@@devio, ?$enable_shared_from_this@VFeature@devio@@@std, ?$FeatureCreator@VFeature0001FeatureSet@devio@@@devio, IFeature0001FeatureSet@devio, ?$FeatureCreator@VFeature0001CenturionFeatureSet@devio@@@devio
+Feature0102Root@devio : Feature@devio, IFeature@devio, IIFeature@devio, IJobQueueAccess@devio, ?$Producer@VFeatureReport@IIFeature@devio@@@devio, ?$enable_shared_from_this@VFeature@devio@@@std, ?$FeatureCreator@VFeature0102Root@devio@@@devio, IFeature0102Root@devio
+Feature0103FeatureSet@devio : Feature@devio, IFeature@devio, IIFeature@devio, IJobQueueAccess@devio, ?$Producer@VFeatureReport@IIFeature@devio@@@devio, ?$enable_shared_from_this@VFeature@devio@@@std, ?$FeatureCreator@VFeature0103FeatureSet@devio@@@devio, IFeature0103FeatureSet@devio
+Win32Bus@devio : IHardwareBus@devio, IIHardwareBus@devio, IJobQueueAccess@devio, ?$Producer@VPlugUnplug@IIHardwareBus@devio@@@devio, ?$enable_shared_from_this@VWin32Bus@devio@@@std
+PairingDevice@devio : IHardwareDevice@devio, IIHardwareDevice@devio, IJobQueueAccess@devio, ?$Producer@VFastDisconnect@IIHardwareDevice@devio@@@devio, ?$Producer@VConnect@IIHardwareDevice@devio@@@devio, ?$Producer@VRead@IIHardwareDevice@devio@@@devio, ?$Producer@VWrite@IIHardwareDevice@devio@@@devio, ?$Subscriber@VRead@IIHardwareDevice@devio@@@devio, Read@IIHardwareDevice@devio, ?$Subscriber@VWrite@IIHardwareDevice@devio@@@devio, Write@IIHardwareDevice@devio, ?$Subscriber@VFastDisconnect@IIHardwareDevice@devio@@@devio, FastDisconnect@IIHardwareDevice@devio, ?$Subscriber@VConnect@IIHardwareDevice@devio@@@devio, Connect@IIHardwareDevice@devio, ?$Subscriber@VBtConnect@IIBluetoothDevice@devio@@@devio, BtConnect@IIBluetoothDevice@devio, ?$Subscriber@VBtFastConnect@IIBluetoothDevice@devio@@@devio, BtFastConnect@IIBluetoothDevice@devio, ?$Subscriber@VBtUnpair@IIBluetoothDevice@devio@@@devio, BtUnpair@IIBluetoothDevice@devio, ?$enable_shared_from_this@VPairingDevice@devio@@@std
+CombinerDevice@devio : IHardwareDevice@devio, IIHardwareDevice@devio, IJobQueueAccess@devio, ?$Producer@VFastDisconnect@IIHardwareDevice@devio@@@devio, ?$Producer@VConnect@IIHardwareDevice@devio@@@devio, ?$Producer@VRead@IIHardwareDevice@devio@@@devio, ?$Producer@VWrite@IIHardwareDevice@devio@@@devio, ?$Subscriber@VRead@IIHardwareDevice@devio@@@devio, Read@IIHardwareDevice@devio, ?$Subscriber@VWrite@IIHardwareDevice@devio@@@devio, Write@IIHardwareDevice@devio, ?$Subscriber@VFastDisconnect@IIHardwareDevice@devio@@@devio, FastDisconnect@IIHardwareDevice@devio, ?$Subscriber@VConnect@IIHardwareDevice@devio@@@devio, Connect@IIHardwareDevice@devio, ?$enable_shared_from_this@VCombinerDevice@devio@@@std
+Win32System@devio : IWin32System@devio
+Win32Device@devio : IHardwareDevice@devio, IIHardwareDevice@devio, IJobQueueAccess@devio, ?$Producer@VFastDisconnect@IIHardwareDevice@devio@@@devio, ?$Producer@VConnect@IIHardwareDevice@devio@@@devio, ?$Producer@VRead@IIHardwareDevice@devio@@@devio, ?$Producer@VWrite@IIHardwareDevice@devio@@@devio, ?$Subscriber@VRead@IIHardwareDevice@devio@@@devio, Read@IIHardwareDevice@devio, ?$Subscriber@VTimerEvent@IITimer@devio@@@devio, TimerEvent@IITimer@devio, ?$enable_shared_from_this@VWin32Device@devio@@@std
+IIBluetoothBus@devio : 
+IBluetoothBus@devio : IIBluetoothBus@devio, IJobQueueAccess@devio, ?$Producer@VRadioArrivalRemovalInternal@IIBluetoothBus@devio@@@devio, ?$Producer@VRadioArrivalRemovalExternal@IIBluetoothBus@devio@@@devio
+BluetoothMicrosoftBus@devio : IBluetoothBus@devio, IIBluetoothBus@devio, IJobQueueAccess@devio, ?$Producer@VRadioArrivalRemovalInternal@IIBluetoothBus@devio@@@devio, ?$Producer@VRadioArrivalRemovalExternal@IIBluetoothBus@devio@@@devio, ?$Subscriber@VRadioArrivalRemovalInternal@IIBluetoothBus@devio@@@devio, RadioArrivalRemovalInternal@IIBluetoothBus@devio, ?$enable_shared_from_this@VBluetoothMicrosoftBus@devio@@@std
+IHardwareSecondaryBus@devio : IHardwareBus@devio, IIHardwareBus@devio, IJobQueueAccess@devio, ?$Producer@VPlugUnplug@IIHardwareBus@devio@@@devio
+GattBus@devio : IHardwareSecondaryBus@devio, IHardwareBus@devio, IIHardwareBus@devio, IJobQueueAccess@devio, ?$Producer@VPlugUnplug@IIHardwareBus@devio@@@devio, ?$enable_shared_from_this@VGattBus@devio@@@std
+WinRTSystem@devio : IWinRTSystem@devio
+WinRTBluetoothBus@devio : IHardwareBus@devio, IIHardwareBus@devio, IJobQueueAccess@devio, ?$Producer@VPlugUnplug@IIHardwareBus@devio@@@devio, ?$Subscriber@VConfigChanged@IIDeviceManager@devio@@@devio, ConfigChanged@IIDeviceManager@devio, ?$enable_shared_from_this@VWinRTBluetoothBus@devio@@@std
+scoped_executor@devio : safe_executor@devio, executor@devio, continuable@devio
+IIBluetoothDevice@devio : 
+IBluetoothDevice@devio : IIBluetoothDevice@devio, IJobQueueAccess@devio, ?$Producer@VBtConnect@IIBluetoothDevice@devio@@@devio, ?$Producer@VBtFastConnect@IIBluetoothDevice@devio@@@devio, ?$Producer@VBtUnpair@IIBluetoothDevice@devio@@@devio
+BluetoothMicrosoftDevice@devio : IBluetoothDevice@devio, IIBluetoothDevice@devio, IJobQueueAccess@devio, ?$Producer@VBtConnect@IIBluetoothDevice@devio@@@devio, ?$Producer@VBtFastConnect@IIBluetoothDevice@devio@@@devio, ?$Producer@VBtUnpair@IIBluetoothDevice@devio@@@devio, ?$enable_shared_from_this@VBluetoothMicrosoftDevice@devio@@@std
+GattDevice@devio : IHardwareDevice@devio, IIHardwareDevice@devio, IJobQueueAccess@devio, ?$Producer@VFastDisconnect@IIHardwareDevice@devio@@@devio, ?$Producer@VConnect@IIHardwareDevice@devio@@@devio, ?$Producer@VRead@IIHardwareDevice@devio@@@devio, ?$Producer@VWrite@IIHardwareDevice@devio@@@devio, ?$enable_shared_from_this@VGattDevice@devio@@@std
+WinRTBluetoothDevice@devio : IHardwareDevice@devio, IIHardwareDevice@devio, IJobQueueAccess@devio, ?$Producer@VFastDisconnect@IIHardwareDevice@devio@@@devio, ?$Producer@VConnect@IIHardwareDevice@devio@@@devio, ?$Producer@VRead@IIHardwareDevice@devio@@@devio, ?$Producer@VWrite@IIHardwareDevice@devio@@@devio, ?$enable_shared_from_this@VWinRTBluetoothDevice@devio@@@std
+scoped_executor_impl@devio : IExecutor@devio, ?$enable_shared_from_this@Vscoped_executor_impl@devio@@@std
+IIFeature19B0HapticFeedback@devio : 
+Feature19B0HapticFeedback@devio : Feature@devio, IFeature@devio, IIFeature@devio, IJobQueueAccess@devio, ?$Producer@VFeatureReport@IIFeature@devio@@@devio, ?$enable_shared_from_this@VFeature@devio@@@std, ?$FeatureCreator@VFeature19B0HapticFeedback@devio@@@devio, IFeature19B0HapticFeedback@devio, IIFeature19B0HapticFeedback@devio, ?$Producer@VReport@IIFeature19B0HapticFeedback@devio@@@devio
+IIFeature19C0ForceSensingButton@devio : 
+Feature19C0ForceSensingButton@devio : Feature@devio, IFeature@devio, IIFeature@devio, IJobQueueAccess@devio, ?$Producer@VFeatureReport@IIFeature@devio@@@devio, ?$enable_shared_from_this@VFeature@devio@@@std, ?$FeatureCreator@VFeature19C0ForceSensingButton@devio@@@devio, IFeature19C0ForceSensingButton@devio, IIFeature19C0ForceSensingButton@devio
+IIFeature1B06SpecialKeysAndButtons@devio : 
+Feature1B06SpecialKeysAndButtons@devio : Feature@devio, IFeature@devio, IIFeature@devio, IJobQueueAccess@devio, ?$Producer@VFeatureReport@IIFeature@devio@@@devio, ?$enable_shared_from_this@VFeature@devio@@@std, ?$FeatureCreator@VFeature1B06SpecialKeysAndButtons@devio@@@devio, IFeature1B06SpecialKeysAndButtons@devio, IIFeature1B06SpecialKeysAndButtons@devio, ?$Producer@VReport@IIFeature1B06SpecialKeysAndButtons@devio@@@devio
+IIFeature1B07SpecialMouse@devio : 
+Feature1B07SpecialMouse@devio : Feature@devio, IFeature@devio, IIFeature@devio, IJobQueueAccess@devio, ?$Producer@VFeatureReport@IIFeature@devio@@@devio, ?$enable_shared_from_this@VFeature@devio@@@std, ?$FeatureCreator@VFeature1B07SpecialMouse@devio@@@devio, IFeature1B07SpecialMouse@devio, IIFeature1B07SpecialMouse@devio, ?$Producer@VReport@IIFeature1B07SpecialMouse@devio@@@devio
+IIFeature1B10ControlList@devio : 
+Feature1B10ControlList@devio : Feature@devio, IFeature@devio, IIFeature@devio, IJobQueueAccess@devio, ?$Producer@VFeatureReport@IIFeature@devio@@@devio, ?$enable_shared_from_this@VFeature@devio@@@std, ?$FeatureCreator@VFeature1B10ControlList@devio@@@devio, IFeature1B10ControlList@devio, IIFeature1B10ControlList@devio
+IIFeature4303LuxReport@devio : 
+Feature4303LuxReport@devio : Feature@devio, IFeature@devio, IIFeature@devio, IJobQueueAccess@devio, ?$Producer@VFeatureReport@IIFeature@devio@@@devio, ?$enable_shared_from_this@VFeature@devio@@@std, ?$FeatureCreator@VFeature4303LuxReport@devio@@@devio, IFeature4303LuxReport@devio, IIFeature4303LuxReport@devio, ?$Producer@VReport@IIFeature4303LuxReport@devio@@@devio
+child_executor@devio : safe_executor@devio, executor@devio, continuable@devio
+runloop_executor@devio : safe_executor@devio, executor@devio, continuable@devio
+child_executor_impl@devio : IExecutor@devio
+runloop_executor_impl@devio : IExecutor@devio, ?$enable_shared_from_this@Vrunloop_executor_impl@devio@@@std
