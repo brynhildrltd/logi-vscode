@@ -16,10 +16,6 @@ const TYPE_ICONS: ReadonlyMap<DeviceType, string> = new Map([
 ]);
 const DEFAULT_ICON = 'circuit-board';
 
-/** Receivers by USB product id, for the connection column (Bolt comes from the receiver kind). */
-const LIGHTSPEED_RECEIVERS = new Set([0xc539, 0xc53a, 0xc53d, 0xc53f, 0xc541, 0xc545, 0xc547, 0xc54d]);
-const UNIFYING_RECEIVERS = new Set([0xc52b, 0xc532]);
-
 /** Device list order: lower first, others 99, keyboards last; ties by id. */
 const TYPE_ORDER: ReadonlyMap<DeviceType, number> = new Map([
     [DeviceType.DIAL, 1],
@@ -51,18 +47,6 @@ const STRINGS = {
     header: '| | Device | Connection | Battery |\n|:-:|:--|:--|:--|\n',
     none: '—',
     reading: '…',
-    usb: 'USB',
-    bolt: 'Bolt receiver',
-    lightspeed: 'LIGHTSPEED receiver',
-    unifying: 'Unifying receiver',
-    receiver: 'USB receiver',
-    charging: 'Charging',
-    chargingPercentage: (n: number) => `Charging ${n}%`,
-    percentage: (n: number) => `Battery level ${n}%`,
-    full: 'Battery is full',
-    good: 'Battery level is good',
-    low: 'Battery level is low',
-    critical: 'Battery level is critical',
 };
 
 /**
@@ -142,26 +126,14 @@ export class StatusBar implements vscode.Disposable {
     /** The hover: one row per device with its icon, name, connection, and battery or charging state. */
     private static table(devices: DeviceInfo[]): vscode.MarkdownString {
         const rows = devices.map((d) => {
-            // No battery, or none known (features unreadable): the same, as G HUB shows neither.
-            const battery = d.hasBattery === true ? StatusBar.describe(d) || STRINGS.reading : STRINGS.none;
-            const zap = d.battery?.charging ? '$(zap) ' : '';
-            return `| ${StatusBar.icon(d)} | **${escape(d.name)}** | ${escape(StatusBar.connection(d))} | ${zap}${escape(battery)} |\n`;
+            // The status bar's value (73%, GOOD, …); no battery, or none known (features
+            // unreadable), alike, as G HUB shows neither.
+            const battery = d.hasBattery !== true ? STRINGS.none : (d.battery && StatusBar.value(d.battery)) || STRINGS.reading;
+            // Connection as an icon, as G HUB: a plug for USB, waves for a receiver.
+            const connection = d.connection === 'direct' ? '$(plug)' : '$(radio-tower)';
+            return `| ${StatusBar.icon(d)} | **${escape(d.name)}** | ${connection} | ${battery} |\n`;
         });
         return new vscode.MarkdownString(STRINGS.header + rows.join(''), true);
-    }
-
-    private static connection(d: DeviceInfo): string {
-        const pid = d.receiverPid;
-        if (pid === undefined) {
-            return STRINGS.usb;
-        }
-        return d.connection === 'Bolt receiver'
-            ? STRINGS.bolt
-            : LIGHTSPEED_RECEIVERS.has(pid)
-              ? STRINGS.lightspeed
-              : UNIFYING_RECEIVERS.has(pid)
-                ? STRINGS.unifying
-                : STRINGS.receiver;
     }
 
     /** The icon, and the battery once it has been read. */
@@ -185,32 +157,6 @@ export class StatusBar implements vscode.Disposable {
             return `${(b.millivolts / 1000).toFixed(2)}V${charging}`;
         }
         return charging;
-    }
-
-    private static describe(d: DeviceInfo): string {
-        const b = d.battery;
-        if (!b) {
-            return '';
-        }
-        if (b.percentage !== undefined) {
-            const n = Math.round(b.percentage);
-            const text = b.charging ? STRINGS.chargingPercentage(n) : STRINGS.percentage(n);
-            // A percentage from a voltage is an estimate: show the reading it came from.
-            return b.millivolts !== undefined ? `${text} (${(b.millivolts / 1000).toFixed(2)} V)` : text;
-        }
-        if (b.charging) {
-            return STRINGS.charging;
-        }
-        if (b.level !== undefined) {
-            return b.level >= WarningLevel.FULL
-                ? STRINGS.full
-                : b.level >= WarningLevel.GOOD
-                  ? STRINGS.good
-                  : b.level >= WarningLevel.LOW
-                    ? STRINGS.low
-                    : STRINGS.critical;
-        }
-        return b.millivolts !== undefined ? `${(b.millivolts / 1000).toFixed(2)} V` : '';
     }
 
     private static tier(d: DeviceInfo): Tier {

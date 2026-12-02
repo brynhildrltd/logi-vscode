@@ -20,9 +20,9 @@ Options+ or G HUB, and it runs alongside them.
   - `$(zap)` while charging; a yellow background when a battery is low, red when it is critical.
 - Devices that are switched off are not shown.
 - Devices that report only a voltage (many Logitech G mice, keyboards and headsets) are shown as a percentage, using
-  the battery curve Logitech G HUB uses for that device, with the voltage in the tooltip.
+  the battery curve Logitech G HUB uses for that device.
 - Hover for a table of every connected Logitech device, including those without a battery such as a wired keyboard
-  or a webcam: how each is connected (USB or which receiver) and its battery or charging state. Values update by
+  or a webcam: how each is connected (an icon: USB or wireless receiver) and its battery or charging state. Values update by
   themselves from the devices.
 - Click the item, or run **Logi: Show Log**, to open the protocol log. Set `logi.verboseLog` to log every report.
 

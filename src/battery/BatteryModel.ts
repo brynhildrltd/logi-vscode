@@ -43,8 +43,6 @@ export interface DeviceInfo {
     name: string;
     /** Receiver name for a paired device, "direct" otherwise. */
     connection: string;
-    /** The receiver's USB product id, for a paired device. */
-    receiverPid?: number;
     deviceType: DeviceType;
     connected: boolean;
     /** Whether the device has a battery feature; undefined until its features have been read. */
@@ -115,7 +113,6 @@ export class BatteryModel implements DeviceManager.ArrivalRemoval {
                 deviceId: device.id,
                 name: hardware.product ?? `Logitech device 0x${hardware.pid.toString(16).padStart(4, '0')}`,
                 connection: bus ? bus.receiverKindName() : 'direct',
-                receiverPid: bus?.hardware.pid,
                 deviceType: bus ? DeviceType.INVALID_TYPE : usbProductType(hardware.pid),
                 connected: device.isConnected(),
             },
