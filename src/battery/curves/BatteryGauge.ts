@@ -20,8 +20,9 @@ export interface ReadingStore {
 }
 
 /**
- * A reading older than this is not continued from; after the charge state changes, the old
- * percentage stays on screen this long (G HUB, plugging a G Pro Wireless in: 5 minutes).
+ * A reading older than this is not continued from; after the charger is plugged in, the
+ * percentage on battery stays on screen this long (G HUB, plugging a G Pro Wireless in:
+ * 5 minutes; unplugged, it showed the discharge curve a minute later).
  */
 const HOLD_MS = 300_000;
 /**
@@ -41,8 +42,7 @@ const STABLE_WINDOW_MS = 175_000;
  * Turns one device's voltage samples into the percentage G HUB shows: the power model's
  * curves; the time slots at the end of a charge; a percentage that only rises while charging
  * and only falls while discharging, continued from the saved reading after a reconnect or a
- * restart; and, when the charger is plugged in or out, the old percentage for 5 minutes while
- * the voltage settles.
+ * restart; and, when the charger is plugged in, the percentage on battery for 5 minutes.
  */
 export class BatteryGauge {
     private last?: GaugeReading;
@@ -96,12 +96,14 @@ export class BatteryGauge {
         this.lastSampleAt = now;
         let value = this.estimate(millivolts, state, now);
         const last = this.last;
-        if (last && state !== last.state && state !== 'full') {
+        if (last && last.state === 'discharging' && state === 'charging') {
             if (this.holdUntil === 0) {
                 this.holdUntil = now + HOLD_MS;
-                Log.info('battery', `${this.label}: now ${state}; keeping ${last.percentage}% for 5 minutes`);
+                Log.info('battery', `${this.label}: now charging; keeping ${last.percentage}% for 5 minutes`);
             }
             if (now < this.holdUntil) {
+                // Logged to learn whether the device's voltage moves meanwhile (G HUB shows none).
+                Log.info('battery', `${this.label}: ${millivolts} mV charging, keeping ${last.percentage}%`);
                 return last.percentage;
             }
         }

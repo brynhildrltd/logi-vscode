@@ -796,7 +796,11 @@ access-controlled data; the project does not decrypt them.
 `battery/<device>/percentage = {isCharging, millivolts, percentage, time}` in `%LOCALAPPDATA%\LGHUB\settings.db`
 (SQLite, one JSON blob; the key Options+ uses too, §6A.7) each time the percentage changes, and older versions of the
 record stay in its write-ahead log for a while; 22 of them give this charge:
-- **Plug-in:** the saved 2–3 % stays for 5 minutes (19:40:04 → 19:45:04) though the voltage rises at once.
+- **Plug-in:** 3 % (the charging curve at the last voltage on battery, 3559 mV) stays for 5 minutes
+  (19:40:04 → 19:45:04); whether G HUB holds it or the mouse keeps reporting that voltage is not known.
+- **Unplug** (20:56:56, after the time slots reached 96 %): 100 %, then the discharge curve a minute later (82 % at
+  4002 mV), with no hold. On battery, 8 of 8 readings to 21:39 (82 % at 4002 mV … 73 % at 3944 mV) are the discharge
+  curve interpolated and rounded (the curve is too dense to tell this from the next point rounded).
 - **Charging curve:** 13 of 13 readings (3968 → 17 % … 4200 → 68 %) are the percentage of the first curve point at
   or above the voltage, without interpolation (interpolating is 1–2 % low); Options+'s lookup is the same (above).
 - **Constant-voltage phase:** at 4.205 V the percentage keeps rising, 68 → 80 % in 15 minutes, as the time slots at
@@ -813,7 +817,7 @@ Verified: a G Pro Wireless on its cable reports `0x80`. **0x1F20 flags** (Linux)
 1. **State:** 0x1001: charging when bit 7 and `low3 == 0`; full when bit 7 and `low3 == 1`; otherwise discharging.
    0x1F20: charging at `0x03`, full at `0x07`, otherwise discharging. `charging` is published only for charging.
 2. **Curves** (`src/battery/curves/PowerModel.ts`): discharging → the discharge curve, interpolated linearly and
-   rounded (G HUB's discharge lookup is not yet compared); charging → the charging curve (`<ascending>` for
+   rounded, as G HUB (above); charging → the charging curve (`<ascending>` for
    `charging_topping`), the percentage of the first point at or above the voltage, as G HUB; no charging curve → none.
    Points are merged per voltage (discharge: the mean; charging: the first, lowest percentage) and made non-decreasing.
 3. **Percentage** (`src/battery/curves/BatteryGauge.ts`, one per physical device, keyed by 0x0003 model pid and unit id
@@ -826,7 +830,8 @@ Verified: a G Pro Wireless on its cable reports `0x80`. **0x1F20 flags** (Linux)
      G HUB at all 28 samples after the plug-in hold.
    - **Monotonic** (as Options+, §6A.7): while the state stays the same, the percentage only rises while charging and only
      falls while discharging.
-   - **State change** (charging ↔ discharging): the previous percentage stays for 5 minutes (G HUB's plug-in).
+   - **Plug-in** (discharging → charging): the percentage on battery stays for 5 minutes (G HUB); the voltages
+     meanwhile are logged. Unplugged, the discharge curve applies at once.
    - **Saved reading** (VS Code `globalState`, `battery/<pid>-<unit id>`, G HUB's record): written when the percentage or
      state changes. When the device reappears (reconnect, the other interface, a restart) and the reading is under
      5 minutes old, the gauge continues from it, including the time slots' clock; otherwise it starts over.
@@ -1263,8 +1268,9 @@ These follow the Options+ desktop UI (`logioptionsplus` Electron app, `app.asar`
      `LIGHTSPEED receiver` (`c539 c53a c53d c53f c541 c545 c547 c54d`), `Unifying receiver` (`c52b c532`), else
      `USB receiver`. Receivers themselves are not rows (G HUB does not list them either).
    - Battery: the Options+ battery copy above, after `$(zap)` when charging; a percentage from a voltage is followed by
-     the reading, `(<volts> V)`, and a voltage-only device without a power model shows `<volts> V`. `No battery` when
-     the device has no battery feature, `—` when its features could not be read, `…` until the first value.
+     the reading, `(<volts> V)`, and a voltage-only device without a power model shows `<volts> V`. `—` when the device
+     has no battery feature or its features could not be read (alike, as G HUB shows neither), `…` until the first
+     value.
    - Device names are escaped, so they cannot add formatting, cells or icons.
 3. **Startup:** nothing is shown until the first enumeration finishes (Options+ shows an empty view while loading).
 4. **No battery devices:** `$(plug)`; the tooltip lists the connected devices, or says "CONNECT YOUR DEVICE(S)"

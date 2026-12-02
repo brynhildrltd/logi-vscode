@@ -49,8 +49,7 @@ const enum Tier {
 const STRINGS = {
     connectDevices: 'CONNECT YOUR DEVICE(S)',
     header: '| | Device | Connection | Battery |\n|:-:|:--|:--|:--|\n',
-    noBattery: 'No battery',
-    unknown: '—',
+    none: '—',
     reading: '…',
     usb: 'USB',
     bolt: 'Bolt receiver',
@@ -143,12 +142,8 @@ export class StatusBar implements vscode.Disposable {
     /** The hover: one row per device with its icon, name, connection, and battery or charging state. */
     private static table(devices: DeviceInfo[]): vscode.MarkdownString {
         const rows = devices.map((d) => {
-            const battery =
-                d.hasBattery === false
-                    ? STRINGS.noBattery
-                    : d.hasBattery === undefined
-                      ? STRINGS.unknown
-                      : StatusBar.describe(d) || STRINGS.reading;
+            // No battery, or none known (features unreadable): the same, as G HUB shows neither.
+            const battery = d.hasBattery === true ? StatusBar.describe(d) || STRINGS.reading : STRINGS.none;
             const zap = d.battery?.charging ? '$(zap) ' : '';
             return `| ${StatusBar.icon(d)} | **${escape(d.name)}** | ${escape(StatusBar.connection(d))} | ${zap}${escape(battery)} |\n`;
         });
