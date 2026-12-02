@@ -12,7 +12,7 @@ Options+ or G HUB, and it runs alongside them.
   - `$(zap)` while charging; a yellow background when a battery is low, red when it is critical;
   - a device that is paired but switched off shows its icon only, and `INACTIVE` in the tooltip.
 - Hover for one line per device. Values update by themselves from the devices.
-- **Logi: Show Log** opens the protocol log. Set `logi.verboseLog` to log every report.
+- Click the item, or run **Logi: Show Log**, to open the protocol log. Set `logi.verboseLog` to log every report.
 
 Devices connected directly over USB, and devices behind a Unifying, Bolt or
 Lightspeed receiver, are supported.

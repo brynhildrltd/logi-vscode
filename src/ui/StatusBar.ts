@@ -59,9 +59,10 @@ export class StatusBar implements vscode.Disposable {
     private started = false;
     private devices: DeviceInfo[] = [];
 
-    constructor() {
+    constructor(command: string) {
         this.item = vscode.window.createStatusBarItem('logi-vscode.status', vscode.StatusBarAlignment.Right, 50);
         this.item.name = 'Logi Status';
+        this.item.command = command;
     }
 
     /** The first enumeration has finished: the item appears. Until then nothing is shown. */

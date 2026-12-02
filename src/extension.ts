@@ -21,7 +21,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     const batteryModel = new BatteryModel();
     deviceManager.arrivalRemovalPublisher.subscribe(batteryModel);
 
-    const statusBar = new StatusBar();
+    const statusBar = new StatusBar('logi-vscode.showLog');
     batteryModel.changePublisher.subscribe({ onChange: (devices) => statusBar.update(devices) });
 
     context.subscriptions.push(
