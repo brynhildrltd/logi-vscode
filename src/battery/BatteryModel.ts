@@ -12,6 +12,8 @@ import { Feature1004UnifiedBattery, UnifiedBatteryStatus } from '../devio/featur
 import { Feature1D4BWirelessStatus } from '../devio/features/Feature1D4BWirelessStatus';
 import { Feature1F20ADCMeasurement, ADCMeasurement } from '../devio/features/Feature1F20ADCMeasurement';
 import { DeviceType, devType } from './DevioHelper';
+import { Feature0003FirmwareInfo } from '../devio/features/Feature0003FirmwareInfo';
+import { InterfaceIdentity, groupInterfaces } from './DeviceGroups';
 
 /** Battery warning levels; the values are percentages. */
 export enum WarningLevel {
@@ -37,6 +39,8 @@ export interface Battery {
 export interface DeviceInfo {
     deviceId: string;
     name: string;
+    /** The name used until the device reports its own. */
+    fallbackName: string;
     /** Receiver name for a paired device, "direct" otherwise. */
     connection: string;
     deviceType: DeviceType;
@@ -59,6 +63,10 @@ interface Entry {
     features: Feature[];
     pollTimer: Timer;
     refreshing?: Promise<void>;
+    identity: InterfaceIdentity;
+    /** The battery last seen by `snapshot`, and when it changed (a sequence number). */
+    seenBattery?: Battery;
+    batterySeq: number;
 }
 
 /** Voltage-based batteries are sampled on this period while connected. */
@@ -76,8 +84,43 @@ export class BatteryModel implements DeviceManager.ArrivalRemoval {
     private readonly entries = new Map<Device, Entry>();
     private readonly buses = new Map<string, UnifyingBus>();
 
+    private batterySeq = 0;
+
+    /** One `DeviceInfo` per physical device: interfaces of the same device are merged. */
     snapshot(): DeviceInfo[] {
-        return [...this.entries.values()].map((e) => e.info);
+        const entries = [...this.entries.values()];
+        for (const e of entries) {
+            if (e.info.battery !== e.seenBattery) {
+                e.seenBattery = e.info.battery;
+                e.batterySeq = ++this.batterySeq;
+            }
+        }
+        return groupInterfaces(entries, (e) => e.identity).map((members) => BatteryModel.merge(members));
+    }
+
+    /**
+     * A device with several interfaces is connected when any interface is, and shows the
+     * battery of a connected interface (the others' battery providers are stopped).
+     */
+    private static merge(members: Entry[]): DeviceInfo {
+        if (members.length === 1) {
+            return members[0].info;
+        }
+        const infos = members.map((m) => m.info);
+        const connected = members.filter((m) => m.info.connected);
+        const latest = (from: Entry[]) =>
+            from.filter((m) => m.info.battery).sort((a, b) => b.batterySeq - a.batterySeq)[0]?.info.battery;
+        const named = infos.find((i) => i.name !== i.fallbackName) ?? infos[0];
+        return {
+            deviceId: infos[0].deviceId,
+            name: named.name,
+            fallbackName: named.fallbackName,
+            connection: (connected[0] ?? members[0]).info.connection,
+            deviceType: infos.find((i) => i.deviceType !== DeviceType.INVALID_TYPE)?.deviceType ?? DeviceType.INVALID_TYPE,
+            connected: connected.length > 0,
+            hasBattery: infos.some((i) => i.hasBattery) ? true : infos.every((i) => i.hasBattery === false) ? false : undefined,
+            battery: connected.length > 0 ? latest(connected) : latest(members),
+        };
     }
 
     onArrival(device: Device): void {
@@ -87,11 +130,15 @@ export class BatteryModel implements DeviceManager.ArrivalRemoval {
         }
         const hardware = device.hardware;
         const bus = this.busOf(device);
+        const fallbackName = hardware.product ?? `Logitech device 0x${hardware.pid.toString(16).padStart(4, '0')}`;
         const entry: Entry = {
             device,
+            identity: { pid: hardware.pid },
+            batterySeq: 0,
             info: {
                 deviceId: device.id,
-                name: hardware.product ?? `Logitech device 0x${hardware.pid.toString(16).padStart(4, '0')}`,
+                name: fallbackName,
+                fallbackName,
                 connection: bus ? bus.receiverKindName() : 'direct',
                 deviceType: DeviceType.INVALID_TYPE,
                 connected: device.isConnected(),
@@ -174,6 +221,26 @@ export class BatteryModel implements DeviceManager.ArrivalRemoval {
             entry.info.deviceType = await devType(device, this.busOf(device));
         } catch (e) {
             Log.info('battery', `${device.id}: device type unavailable: ${errorText(e)}`);
+        }
+        const firmware = await device.getFeature(Feature0003FirmwareInfo);
+        if (firmware) {
+            try {
+                const info = await firmware.getDeviceInfo(device.hardware.pid);
+                let serial = '';
+                try {
+                    serial = await firmware.getDeviceSerialNumber();
+                } catch (e) {
+                    Log.debug('battery', `${device.id}: no serial number: ${errorText(e)}`);
+                }
+                entry.identity = {
+                    pid: device.hardware.pid,
+                    modelPids: [info.pid1, info.pid2, info.pid3].filter((p) => p !== 0),
+                    unitId: info.unitId,
+                    udid: serial || (info.unitId !== 0 ? String(info.unitId) : ''),
+                };
+            } catch (e) {
+                Log.info('battery', `${device.id}: device information unavailable: ${errorText(e)}`);
+            }
         }
         const wireless = await device.getFeature(Feature1D4BWirelessStatus);
         wireless?.reportPublisher.subscribe({

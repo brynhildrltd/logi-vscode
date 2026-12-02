@@ -5,7 +5,7 @@
   "publisher": "brynhildr",
   "icon": "media/icon.png",
   "license": "MIT",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "engines": {
     "vscode": "^1.61.0"
   },

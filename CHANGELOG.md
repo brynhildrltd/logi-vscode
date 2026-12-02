@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.1
+
+- A device connected in two ways at once (for example a mouse charging over its cable while also paired to a receiver) is shown once, as in Options+, using the identity the device reports (feature 0x0003).
+
 ## 0.3.0
 
 - Extension icon.

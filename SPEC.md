@@ -1056,10 +1056,50 @@ What is established:
   (`dynamic_cast` at `0x140e3eace`) and is called while an interface is initialised
   (`devio_interface::_init_interface`, `0x140f8d11e`; log "Decoded unit id from unique id: %#x").
 
-Still **unresolved**: how a devio interface's `Data.id` and `Data.udid` strings are built, and the
-remaining branches of `0x140df3350` (maps at `device_base +0x7B0` and `+0x790`). **The extension
-therefore shows each (interface, device index) as its own entry and does not merge entries across
-transports.**
+**Interface identity** (`devio_interface::_init_interface`, `0x140f8bab0`):
+- `Data.id` = `"046d_"` + `%04x` of the devio pid (`0x140e3dea0`: pid from `devio::Device +0xdb0` via vtable `+0xa0`,
+  `"%04x"` at `0x140e3df19`, prefix at `0x140e3df7a`); `Data.type` = 1 (DEVIO, `0x140f8c178`). For a device behind a
+  receiver the devio pid is the wireless pid from the `0x41` notification, bytes 5–6 (`UnifyingBus::onRead`
+  `0x140bbc197–0x140bbc1a2` → `UnifyingDevice +0x1f4`, `0x140be3c47` → `devio::Device +0xdb0`, `0x140b61773`).
+- Feature 0x0003 function 0 (decoder `0x1409b7df0`, reply zero-padded to 16 bytes): `entityCount = [0]`,
+  `unitId = BE32 [1..4]`, `transport = BE16 [5..6]`, `pid1/pid2/pid3 = BE16 [7..8] / [9..10] / [11..12]`,
+  `extendedModelId = [13]`, `capabilities = [14]`; `unitId` is forced to 0 for pid `0xB342` and `0xB362` (`0x1409b7f54`).
+  Function 2 (`0x1409aa5e0`) returns the serial number: at least 12 bytes, printable characters only (`0x1409bd900`).
+- `Data.serial_number` = decimal `unitId` (`0x140f8cafa`). `Data.udid` = the serial number if it is non-empty
+  (`0x140f8c9da`), else decimal `unitId` if non-zero, else empty (`0x140f8ca5d`). The device's udid (`device_base +0x498`) is
+  set from the first interface that has one (`devio_helper::get_udid`, `0x140e3d8f0`; `0x140e006ef–0x140e0073c`).
+
+**Accept rule** (`0x140df3350`; `add_interface` rejects on false):
+1. `{type, id}` must be one of the device's supported interfaces (map `+0x280`), else reject (`0x140df33bd`). That map holds every
+   interface of every mode of the device's `devices_support.Device.Support` entry (`0x140e047c0`), found by
+   `0x140e56c70` in the supported-devices list (`device_manager_impl::read_supported_devices_file`, `0x140ea3a00`; JSON,
+   `pipeline://logioptionsplus/data/devices.json`). Each mode lists one interface per transport, e.g. MX Master 3:
+   `046d_4082` and `046d_b023`. An interface missing from the list gets a "fake supported device" with only its own key
+   (`0x140ea1e60`, `0x140ea2152`).
+2. If the device udid and the interface udid are both non-empty they must be equal (`0x140df3415–0x140df3421`).
+3. If no interface is attached yet, accept (`0x140df342e`). Otherwise compare with each attached interface
+   (`0x140e039b0`): same type and both `serial_number` non-empty → they must be equal; else `container_id`; else
+   `device_name`; a difference rejects (`0x140df35ec`).
+4. Accept.
+
+`known_device_unitids` is only used for notifications (`0x140df7320`) and takes no part in matching.
+
+**State and battery of a device with several interfaces** (`on_state_check`, `0x140e145e0`): each mode's state is the
+minimum of its interfaces' states, a missing interface counting as PRESENT; the device state is the maximum over modes. So
+one ACTIVE transport makes the device ACTIVE. Battery providers run only on started interfaces (§6A.7), so the live battery
+comes from an active interface.
+
+**The supported-devices list is Logitech's data.** Only `devices_initial.json` ships in plain text (118 models, none of them
+Lightspeed/PRO devices); the current lists (`device(s)_*.json`, magic `0x20210521`) are encrypted like the depots of §5.6.3.
+
+**Extension design.** The extension keeps rules 2–4 and the state/battery rule unchanged and replaces the list in rule 1
+with the model's own report: feature 0x0003 `pid1..pid3` are the model's product ids on each transport, the same
+`046d_<pid>` keys the list holds. Verified on hardware: PRO X 2 in a Lightspeed slot (`40a9`) reports `40a9, c09b`
+(`c09b` = its USB cable pid); PRO X TKL in a slot (`40b0`) reports `b382, 40b0, c352` (`c352` = its USB pid). Two interfaces
+belong to one model when either's pid is in the other's known model pids (an interface that has never been online knows
+only its own pid). Interfaces are offered in arrival order to the devices built so far; the first that accepts owns it.
+A merged device is connected if any interface is, and shows the most recent battery of a connected interface
+(`src/battery/DeviceGroups.ts`).
 
 ### 6A.6 Easy-switch (host change)
 
@@ -1173,7 +1213,7 @@ The implementer must not resolve these by guessing. Each needs more disassembly 
 | O-7 | Agent battery poll interval (if any) | §7 | **resolved**: 60 s for 0x1001/0x1F20 only (§6A.7) |
 | O-8 | Battery re-read trigger after reconnect; caching across disconnects | §6A.7 | **resolved**: activation chain; cache only for the voltage model (§6A.7) |
 | O-9 | 0x0005 `type` → `Device.Type` mapping (device icon) | §4.2.1 | **resolved**: two tables (0x0005 type; receiver pairing kind) |
-| O-10 | Identity across transports (same device over receiver, Bluetooth, USB) | §6A.5 | partly resolved (merge loop, `{type,id}` key, `udid` check); how devio builds `id`/`udid` still needs RE. No merging until then |
+| O-10 | Identity across transports (same device over receiver, Bluetooth, USB) | §6A.5 | **resolved** (§6A.5): Options+ merges by its support list + udid/serial; the extension uses the model pids from 0x0003 in place of the (encrypted) list |
 | O-11 | When the agent combines HID collections (`CombinerBus` flags) | §6A.2 | **resolved**: the agent combines only Centurion (Avnera audio) devices; the extension combines Windows collections of one device (§6A.2) |
 | O-12 | `byte3 == 2` meaning in `0x40`/`0x41` notifications | §6A.3 | **behaviour resolved** (§6.4); the meaning of value 2 is not named in the binary |
 | O-13 | macOS behaviour (only the Windows agent was analysed) | R5 | **resolved** (§6.5) |
