@@ -1240,11 +1240,13 @@ These follow the Options+ desktop UI (`logioptionsplus` Electron app, `app.asar`
    have a battery feature (0x1000, 0x1004, 0x1001 or 0x1F20; known once the device's features have been read), except
    virtual devices, in the Options+ order, two spaces apart. Unlike Options+, which manages devices and lists them
    while they are off, the extension is a view of what is in use now: an inactive device is not listed, and neither is
-   one whose features could not be read (e.g. a webcam's vendor interface that accepts no HID++ write; Options+ rejects
-   such an interface at open for its mismatched report sizes, §6.1):
+   one without a battery or whose features could not be read (e.g. a webcam's vendor interface that accepts no HID++
+   write; Options+ rejects such an interface at open for its mismatched report sizes, §6.1); those are in the tooltip:
    - `<icon>` is the device type (§4.2.1): codicon `keyboard` for keyboards and numpads; Lucide `mouse` for mice,
      `joystick` for trackballs, `touchpad` for touchpads, `headset` for headsets, `mic` for microphones, `speaker` for
-     speakers; codicon `device-desktop` otherwise. The Lucide glyphs (ISC licence) ship as a six-glyph font,
+     speakers; codicon `device-camera` for cameras; codicon `circuit-board` otherwise. A directly connected device
+     whose type is not read yet, or cannot be, is a camera if its USB product id is 0x0800–0x09ff (Logitech's video
+     devices: C920 `082d`, Brio `085e`, MX Brio `0944`). The Lucide glyphs (ISC licence) ship as a six-glyph font,
      `media/lucide.woff`, contributed as `lucide-mouse`, `lucide-joystick`, `lucide-touchpad`, `lucide-headset`, `lucide-mic`,
      `lucide-speaker` (VS Code requires icon ids of the form `component-iconname`; a one-segment id is rejected)
    - with a percentage (0x1000, 0x1004): `<icon> <percentage>%`; with a level only: `<icon> <LEVEL>`;
@@ -1253,11 +1255,20 @@ These follow the Options+ desktop UI (`logioptionsplus` Electron app, `app.asar`
      `<icon>` alone until the first battery value is read
    - background: `statusBarItem.errorBackground` if any not charging device is CRITICAL (below 11 %, or
      level CRITICAL), else `statusBarItem.warningBackground` if any is LOW (11–33 %, or level LOW)
-2. **Tooltip:** plain text, one line per listed device: `<name>: <copy>`, the copy being the Options+ battery copy
-   above; a percentage from a voltage is followed by the reading, `(<volts> V)`, and a voltage-only device without a
-   power model shows `<volts> V`.
+2. **Tooltip:** every connected device except virtual ones, with or without a battery, in the same order, as G HUB's
+   device list shows them (G HUB 2026.8 lists a mouse, a wired keyboard and an MX Brio, each with its connection and
+   whether it is charging). A Markdown table with theme icons, one row per device: `<icon>`, **name**, connection,
+   battery.
+   - Connection: `USB` for a direct device; for a paired device its receiver: `Bolt receiver` (receiver kind),
+     `LIGHTSPEED receiver` (`c539 c53a c53d c53f c541 c545 c547 c54d`), `Unifying receiver` (`c52b c532`), else
+     `USB receiver`. Receivers themselves are not rows (G HUB does not list them either).
+   - Battery: the Options+ battery copy above, after `$(zap)` when charging; a percentage from a voltage is followed by
+     the reading, `(<volts> V)`, and a voltage-only device without a power model shows `<volts> V`. `No battery` when
+     the device has no battery feature, `—` when its features could not be read, `…` until the first value.
+   - Device names are escaped, so they cannot add formatting, cells or icons.
 3. **Startup:** nothing is shown until the first enumeration finishes (Options+ shows an empty view while loading).
-4. **No devices:** `$(plug)`, tooltip "CONNECT YOUR DEVICE(S)".
+4. **No battery devices:** `$(plug)`; the tooltip lists the connected devices, or says "CONNECT YOUR DEVICE(S)"
+   when there are none.
 5. **Refresh:** none by the user, as in Options+. Values update from battery events (§5) and connection changes (§6A),
    and voltage-only devices are re-read every 60 s (§6A.7). Clicking the item opens the log (`Logi: Show Log`).
    **Commands:** `Logi: Show Log` (an output channel that logs requests and replies in the agent's log

@@ -12,8 +12,13 @@ const TYPE_ICONS: ReadonlyMap<DeviceType, string> = new Map([
     [DeviceType.HEADSET, 'lucide-headset'],
     [DeviceType.MICROPHONE, 'lucide-mic'],
     [DeviceType.SPEAKER, 'lucide-speaker'],
+    [DeviceType.CAMERA, 'device-camera'],
 ]);
-const DEFAULT_ICON = 'device-desktop';
+const DEFAULT_ICON = 'circuit-board';
+
+/** Receivers by USB product id, for the connection column (Bolt comes from the receiver kind). */
+const LIGHTSPEED_RECEIVERS = new Set([0xc539, 0xc53a, 0xc53d, 0xc53f, 0xc541, 0xc545, 0xc547, 0xc54d]);
+const UNIFYING_RECEIVERS = new Set([0xc52b, 0xc532]);
 
 /** Device list order: lower first, others 99, keyboards last; ties by id. */
 const TYPE_ORDER: ReadonlyMap<DeviceType, number> = new Map([
@@ -43,6 +48,15 @@ const enum Tier {
 
 const STRINGS = {
     connectDevices: 'CONNECT YOUR DEVICE(S)',
+    header: '| | Device | Connection | Battery |\n|:-:|:--|:--|:--|\n',
+    noBattery: 'No battery',
+    unknown: '—',
+    reading: '…',
+    usb: 'USB',
+    bolt: 'Bolt receiver',
+    lightspeed: 'LIGHTSPEED receiver',
+    unifying: 'Unifying receiver',
+    receiver: 'USB receiver',
     charging: 'Charging',
     chargingPercentage: (n: number) => `Charging ${n}%`,
     percentage: (n: number) => `Battery level ${n}%`,
@@ -52,7 +66,10 @@ const STRINGS = {
     critical: 'Battery level is critical',
 };
 
-/** One status bar item showing every Logitech device and its battery. */
+/**
+ * One status bar item: the connected Logitech devices that have a battery, with their battery;
+ * its hover lists every connected Logitech device, as G HUB's device list does.
+ */
 export class StatusBar implements vscode.Disposable {
     private readonly item: vscode.StatusBarItem;
     private started = false;
@@ -80,16 +97,16 @@ export class StatusBar implements vscode.Disposable {
             this.item.hide();
             return;
         }
-        const listed = StatusBar.listed(this.devices);
+        const detected = StatusBar.detected(this.devices);
+        const listed = detected.filter((d) => d.hasBattery === true);
+        this.item.tooltip = detected.length === 0 ? STRINGS.connectDevices : StatusBar.table(detected);
         if (listed.length === 0) {
             this.item.text = '$(plug)';
-            this.item.tooltip = STRINGS.connectDevices;
             this.item.backgroundColor = undefined;
             this.item.show();
             return;
         }
         this.item.text = listed.map((d) => StatusBar.segment(d)).join('  ');
-        this.item.tooltip = listed.map((d) => `${d.name}: ${StatusBar.describe(d)}`).join('\n');
         const worst = Math.max(Tier.Ok, ...listed.map((d) => StatusBar.tier(d)));
         this.item.backgroundColor =
             worst === Tier.Critical
@@ -101,15 +118,14 @@ export class StatusBar implements vscode.Disposable {
     }
 
     /**
-     * Devices that are listed: connected devices known to have a battery, except virtual
-     * devices, sorted by type. Unlike Options+, an inactive device is not listed, so a
-     * device that moved to another transport (e.g. onto its cable) shows once. A device
-     * whose features could not be read (such as a webcam that rejects HID++ writes) is
-     * not listed.
+     * Devices in the hover: connected devices, except virtual devices, sorted by type. Those
+     * known to have a battery are also in the status bar. Unlike Options+, an inactive device
+     * is not listed, so a device that moved to another transport (e.g. onto its cable) shows
+     * once.
      */
-    private static listed(devices: DeviceInfo[]): DeviceInfo[] {
+    private static detected(devices: DeviceInfo[]): DeviceInfo[] {
         return devices
-            .filter((d) => d.connected && d.hasBattery === true && d.deviceType !== DeviceType.VIRTUAL_DEVICE)
+            .filter((d) => d.connected && d.deviceType !== DeviceType.VIRTUAL_DEVICE)
             .sort((a, b) => {
                 const order = StatusBar.order(a) - StatusBar.order(b);
                 return order !== 0 ? order : a.deviceId < b.deviceId ? -1 : a.deviceId > b.deviceId ? 1 : 0;
@@ -120,9 +136,42 @@ export class StatusBar implements vscode.Disposable {
         return TYPE_ORDER.get(d.deviceType) ?? OTHER_ORDER;
     }
 
+    private static icon(d: DeviceInfo): string {
+        return `$(${TYPE_ICONS.get(d.deviceType) ?? DEFAULT_ICON})`;
+    }
+
+    /** The hover: one row per device with its icon, name, connection, and battery or charging state. */
+    private static table(devices: DeviceInfo[]): vscode.MarkdownString {
+        const rows = devices.map((d) => {
+            const battery =
+                d.hasBattery === false
+                    ? STRINGS.noBattery
+                    : d.hasBattery === undefined
+                      ? STRINGS.unknown
+                      : StatusBar.describe(d) || STRINGS.reading;
+            const zap = d.battery?.charging ? '$(zap) ' : '';
+            return `| ${StatusBar.icon(d)} | **${escape(d.name)}** | ${escape(StatusBar.connection(d))} | ${zap}${escape(battery)} |\n`;
+        });
+        return new vscode.MarkdownString(STRINGS.header + rows.join(''), true);
+    }
+
+    private static connection(d: DeviceInfo): string {
+        const pid = d.receiverPid;
+        if (pid === undefined) {
+            return STRINGS.usb;
+        }
+        return d.connection === 'Bolt receiver'
+            ? STRINGS.bolt
+            : LIGHTSPEED_RECEIVERS.has(pid)
+              ? STRINGS.lightspeed
+              : UNIFYING_RECEIVERS.has(pid)
+                ? STRINGS.unifying
+                : STRINGS.receiver;
+    }
+
     /** The icon, and the battery once it has been read. */
     private static segment(d: DeviceInfo): string {
-        const icon = `$(${TYPE_ICONS.get(d.deviceType) ?? DEFAULT_ICON})`;
+        const icon = StatusBar.icon(d);
         if (!d.battery) {
             return icon;
         }
@@ -186,4 +235,9 @@ export class StatusBar implements vscode.Disposable {
     dispose(): void {
         this.item.dispose();
     }
+}
+
+/** Text as literal Markdown: no formatting, table cells or theme icons from device names. */
+function escape(text: string): string {
+    return text.replace(/[\\`*_{}[\]()#+\-.!|<>$~]/g, '\\$&');
 }

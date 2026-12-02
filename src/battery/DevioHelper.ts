@@ -72,6 +72,15 @@ export function fromPairingDeviceKind(kind: number): DeviceType {
  * The device type, from the first source that applies: feature 0x0005, else the
  * pairing record of the receiver the device is paired to.
  */
+/**
+ * The type of a directly connected device before (or without) HID++: Logitech's USB product
+ * ids 0x0800–0x09ff are its video devices (C920 0x082d, Brio 0x085e, MX Brio 0x0944), which
+ * may not answer HID++ at all.
+ */
+export function usbProductType(pid: number): DeviceType {
+    return pid >= 0x0800 && pid <= 0x09ff ? DeviceType.CAMERA : DeviceType.INVALID_TYPE;
+}
+
 export async function devType(device: Device, bus: UnifyingBus | undefined): Promise<DeviceType> {
     const nameType = await device.getFeature(Feature0005DeviceNameType);
     if (nameType) {

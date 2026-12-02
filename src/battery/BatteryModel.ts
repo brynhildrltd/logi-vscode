@@ -12,7 +12,7 @@ import { Feature1004UnifiedBattery, UnifiedBatteryStatus } from '../devio/featur
 import { Feature1D4BWirelessStatus } from '../devio/features/Feature1D4BWirelessStatus';
 import { Feature1F20ADCMeasurement, ADCMeasurement } from '../devio/features/Feature1F20ADCMeasurement';
 import { Feature0003FirmwareInfo } from '../devio/features/Feature0003FirmwareInfo';
-import { DeviceType, devType } from './DevioHelper';
+import { DeviceType, devType, usbProductType } from './DevioHelper';
 import { CurveCatalog } from './curves/CurveCatalog';
 import { ChargeState } from './curves/PowerModel';
 import { BatteryGauge, ReadingStore } from './curves/BatteryGauge';
@@ -43,6 +43,8 @@ export interface DeviceInfo {
     name: string;
     /** Receiver name for a paired device, "direct" otherwise. */
     connection: string;
+    /** The receiver's USB product id, for a paired device. */
+    receiverPid?: number;
     deviceType: DeviceType;
     connected: boolean;
     /** Whether the device has a battery feature; undefined until its features have been read. */
@@ -113,7 +115,8 @@ export class BatteryModel implements DeviceManager.ArrivalRemoval {
                 deviceId: device.id,
                 name: hardware.product ?? `Logitech device 0x${hardware.pid.toString(16).padStart(4, '0')}`,
                 connection: bus ? bus.receiverKindName() : 'direct',
-                deviceType: DeviceType.INVALID_TYPE,
+                receiverPid: bus?.hardware.pid,
+                deviceType: bus ? DeviceType.INVALID_TYPE : usbProductType(hardware.pid),
                 connected: device.isConnected(),
             },
             discovered: false,
@@ -192,7 +195,10 @@ export class BatteryModel implements DeviceManager.ArrivalRemoval {
             entry.info.name = await nameFeature.getDeviceName();
         }
         try {
-            entry.info.deviceType = await devType(device, this.busOf(device));
+            const type = await devType(device, this.busOf(device));
+            if (type !== DeviceType.INVALID_TYPE) {
+                entry.info.deviceType = type;
+            }
         } catch (e) {
             Log.info('battery', `${device.id}: device type unavailable: ${errorText(e)}`);
         }
