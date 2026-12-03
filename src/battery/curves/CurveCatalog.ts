@@ -44,8 +44,7 @@ interface CatalogFile {
  */
 export class CurveCatalog {
     private readonly models = new Map<number, PowerModel>();
-    private localRead = false;
-    private cacheRead = false;
+    private loading?: Promise<void>;
     private checking?: Promise<void>;
     private lastCheck = 0;
 
@@ -54,16 +53,21 @@ export class CurveCatalog {
         private readonly options: CurveCatalogOptions,
     ) {}
 
+    /**
+     * Read the models on disk (a local G HUB installation, then the cache), once. Started at
+     * activation so that a device's lookup finds them ready (while VS Code starts, other
+     * extensions' work can hold up file reads). Nothing is downloaded.
+     */
+    load(): Promise<void> {
+        return (this.loading ??= (async () => {
+            this.readLocal();
+            await this.readCache();
+        })());
+    }
+
     /** The model for a device with these product ids, else the general model, else undefined. */
     async find(pids: readonly number[]): Promise<PowerModel | undefined> {
-        if (!this.localRead) {
-            this.localRead = true;
-            this.readLocal();
-        }
-        if (!this.cacheRead) {
-            this.cacheRead = true;
-            await this.readCache();
-        }
+        await this.load();
         if (this.options.download() && Date.now() - this.lastCheck >= CHECK_INTERVAL_MS) {
             const check = (this.checking ??= this.check().finally(() => (this.checking = undefined)));
             if (!this.lookup(pids)) {
@@ -124,13 +128,21 @@ export class CurveCatalog {
             return;
         }
         this.lastCheck = catalog.checked;
-        for (const file of catalog.files) {
+        // Read together, added in the catalog's order (the first model per pid is kept).
+        const texts = await Promise.all(
+            catalog.files.map((file) => fs.promises.readFile(path.join(this.storageDir, file), 'utf8').catch((e: unknown) => e)),
+        );
+        catalog.files.forEach((file, i) => {
+            const t = texts[i];
             try {
-                this.add(await fs.promises.readFile(path.join(this.storageDir, file), 'utf8'), 'cache');
+                if (typeof t !== 'string') {
+                    throw t;
+                }
+                this.add(t, 'cache');
             } catch (e) {
                 Log.info('curves', `cached ${file} unreadable: ${errorText(e)}`);
             }
-        }
+        });
     }
 
     /** Ask the pipeline for its current build; scan it if it is not the cached one. */

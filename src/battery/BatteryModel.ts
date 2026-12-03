@@ -71,6 +71,8 @@ interface Entry {
     /** Turns the voltage into a percentage with the device's G HUB power model, once found. */
     gauge?: BatteryGauge;
     curveRequested?: boolean;
+    /** The power model lookup is under way: no value is shown yet, rather than volts before the percentage. */
+    curvePending?: boolean;
 }
 
 /** Voltage-based batteries are sampled on this period while connected. */
@@ -245,8 +247,8 @@ export class BatteryModel implements DeviceManager.ArrivalRemoval {
 
     /**
      * Look up the device's power model by its product ids: this interface's, and the model's on
-     * every transport (0x0003), since a model file names only one of them. Until it is found,
-     * and if there is none, the device shows its voltage.
+     * every transport (0x0003), since a model file names only one of them. Until the lookup ends
+     * the device shows no value (as before its first reading); without a model, its voltage.
      */
     private requestPowerModel(entry: Entry): void {
         const curves = this.curves;
@@ -254,8 +256,15 @@ export class BatteryModel implements DeviceManager.ArrivalRemoval {
             return;
         }
         entry.curveRequested = true;
+        entry.curvePending = true;
         const device = entry.device;
+        const settle = (): void => {
+            entry.curvePending = false;
+            entry.info.battery = this.voltageBattery(entry);
+            this.changed();
+        };
         void (async () => {
+            const started = Date.now();
             const pids = [device.hardware.pid];
             // The physical device: its model and unit id are the same on every interface.
             let key = device.id;
@@ -272,10 +281,13 @@ export class BatteryModel implements DeviceManager.ArrivalRemoval {
             } catch (e) {
                 Log.debug('curves', `${device.id}: model product ids unavailable: ${errorText(e)}`);
             }
+            const identified = Date.now();
             const model = await curves.find(pids);
             const hexPids = [...new Set(pids)].map(hex4).join(', ');
-            Log.info('curves', `${device.id} (${hexPids}): ${model ? `power model 0x${hex4(model.pid)}` : 'no power model, showing volts'}`);
+            const timing = `ids ${identified - started} ms, curves ${Date.now() - identified} ms`;
+            Log.info('curves', `${device.id} (${hexPids}): ${model ? `power model 0x${hex4(model.pid)}` : 'no power model, showing volts'} (${timing})`);
             if (!model) {
+                settle();
                 return;
             }
             const now = Date.now();
@@ -290,12 +302,12 @@ export class BatteryModel implements DeviceManager.ArrivalRemoval {
             const v = entry.voltage;
             if (v) {
                 v.percentage = gauge.sample(v.millivolts, v.state, now);
-                entry.info.battery = this.voltageBattery(entry);
-                this.changed();
             }
+            settle();
         })().catch((e) => {
             entry.curveRequested = false;
             Log.info('curves', `${device.id}: ${errorText(e)}`);
+            settle();
         });
     }
 
@@ -359,10 +371,13 @@ export class BatteryModel implements DeviceManager.ArrivalRemoval {
         entry.info.battery = this.voltageBattery(entry);
     }
 
-    /** A voltage sample as a `Battery`: the gauge's percentage when there is one (100 when full). */
+    /**
+     * A voltage sample as a `Battery`: the gauge's percentage when there is one (100 when full);
+     * none while the power model is being looked up.
+     */
     private voltageBattery(entry: Entry): Battery | undefined {
         const v = entry.voltage;
-        if (!v) {
+        if (!v || entry.curvePending) {
             return undefined;
         }
         const percentage = v.percentage ?? (v.state === 'full' ? 100 : undefined);

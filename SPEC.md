@@ -846,7 +846,8 @@ Verified: a G Pro Wireless on its cable reports `0x80`. **0x1F20 flags** (Linux)
    - **Saved reading** (VS Code `globalState`, `battery/<pid>-<unit id>`, G HUB's record): written when the percentage or
      state changes. When the device reappears (reconnect, the other interface, a restart) and the reading is under
      5 minutes old, the gauge continues from it, including the time slots' clock; otherwise it starts over.
-   - Without a model, no percentage: the voltage is shown.
+   - While the model is looked up, no value is shown (the icon; `…` in the tooltip), as before the first reading, so
+     the voltage does not flash before the percentage. Without a model, no percentage: the voltage is shown.
 4. **Model lookup** (`src/battery/curves/CurveCatalog.ts`), once per device that has 0x1001 or 0x1F20, by the
    interface's pid and the model's pids on every transport (0x0003 `pid1..pid3`, §6A.5; a G Pro Wireless on its
    cable reports `4079, c088`). Sources in order: G HUB's installed depots (`%ProgramData%\LGHUB\depots\<build>\<depot>\`);
@@ -856,6 +857,10 @@ Verified: a G Pro Wireless on its cable reports `0x80`. **0x1F20 flags** (Linux)
    power model files, so the requests do not depend on the user's devices (~1 s). A scan with failed depots keeps the old
    build id so that the next check retries. A device without a model gets the G Pro Wireless model (`4079`) as the
    general curve. Setting `logi.downloadBatteryCurves` (default on) allows the pipeline; offline, the cache is used.
+   The installed depots and the cache are read at activation (local files only; the cached files in parallel, added in
+   the catalog's order), not at the first lookup: at a VS Code start one lookup took 8 s while reading takes ~30 ms,
+   the mouse answering 0x0003 in ~6 ms, so the time presumably went to the extension host, busy while VS Code starts
+   (not confirmed). The log line of each lookup gives the time to read the ids and to find the model.
 
 #### 5.6.4 Feature 0x1F20 → `Battery`
 

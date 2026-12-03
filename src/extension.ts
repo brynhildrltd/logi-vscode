@@ -27,6 +27,8 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
         localDepots:
             process.platform === 'win32' ? path.join(process.env.ProgramData ?? 'C:\\ProgramData', 'LGHUB', 'depots') : undefined,
     });
+    // Models on disk only (no download): ready by the time the first device is enumerated.
+    void curves.load();
     // Each voltage-only device's last percentage, kept like G HUB keeps it (§5.6.3).
     const readings: ReadingStore = {
         get: (key) => context.globalState.get<GaugeReading>(`battery/${key}`),
