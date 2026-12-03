@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.3.1
+## 0.4.0
 
 - Voltage-only devices (0x1001, 0x1F20) show a percentage, from the battery curve G HUB uses for the device: read from a local G HUB installation, or downloaded from G HUB's update server once per G HUB release and cached (setting `logi.downloadBatteryCurves`). Devices without their own curve use the G Pro Wireless one. As in G HUB: near the end of a charge, where the voltage stops rising, the percentage follows G HUB's charging timer; the percentage only rises while charging and only falls while discharging; after the charger is plugged in the percentage on battery stays for 5 minutes; once the cable is plugged in or unplugged, the percentage shown does not fall while charging nor rise on battery past the one shown at that moment (after a restart the estimate is shown, as G HUB does); and the last percentage carries over a reconnect or a VS Code restart.
 - Fix: voltage-only devices showed no `$(zap)` while charging.
